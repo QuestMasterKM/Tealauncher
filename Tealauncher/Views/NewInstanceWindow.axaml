@@ -1,0 +1,116 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+        xmlns:mc="using:Tealauncher.Core.Minecraft"
+        xmlns:ld="using:Tealauncher.Core.Loaders"
+        xmlns:v="using:Tealauncher.Views"
+        x:Class="Tealauncher.Views.NewInstanceWindow"
+        x:DataType="vm:NewInstanceViewModel"
+        Title="{Binding WindowTitle}"
+        Width="1060" Height="700" MinWidth="820" MinHeight="540"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+  <DockPanel Margin="12">
+    <Border DockPanel.Dock="Left" Width="190" Margin="0,0,12,0" Background="{DynamicResource PanelDarkBrush}" CornerRadius="4" IsVisible="{Binding ShowNav}">
+      <ListBox Classes="nav" ItemsSource="{Binding PageTitles}" SelectedIndex="{Binding PageIndex}" Background="Transparent" Margin="4" />
+    </Border>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
+      <c:BlockIcon Grid.RowSpan="2" Width="64" Height="64" Margin="0,0,14,0" />
+      <TextBlock Grid.Column="1" Text="{l:T new_name}" VerticalAlignment="Center" Margin="0,0,10,6" />
+      <TextBox Grid.Column="2" Text="{Binding Name}" Margin="0,0,0,6" />
+      <TextBlock Grid.Row="1" Grid.Column="1" Text="{l:T new_group}" VerticalAlignment="Center" Margin="0,0,10,0" />
+      <AutoCompleteBox Grid.Row="1" Grid.Column="2" Text="{Binding Group}" ItemsSource="{Binding GroupSuggestions}" FilterMode="Contains" MinimumPrefixLength="0" />
+    </Grid>
+
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Classes="accent" MinWidth="90" HorizontalContentAlignment="Center" Content="OK" IsDefault="True" IsEnabled="{Binding CanCreate}" Click="OnOk" />
+      <Button MinWidth="90" HorizontalContentAlignment="Center" Content="{l:T common_cancel}" IsCancel="True" Click="OnCancel" />
+    </StackPanel>
+
+    <Panel>
+    <StackPanel Spacing="10" IsVisible="{Binding IsImportPage}">
+      <TextBlock Text="{l:T new_importHint}" TextWrapping="Wrap" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox Text="{Binding ImportPath}" Watermark="C:\Downloads\modpack.mrpack" />
+        <Button Grid.Column="1" Margin="8,0,0,0" Content="{l:T new_browse}" Click="OnBrowseImport" />
+      </Grid>
+      <TextBlock Text="{Binding ImportInfoText}" TextWrapping="Wrap" />
+      <Separator Margin="0,10" />
+      <TextBlock Text="{l:T prism_newHint}" TextWrapping="Wrap" Classes="muted" />
+      <Button HorizontalAlignment="Left" Click="OnPrismImport">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:AppIcon Kind="Download" />
+          <TextBlock Text="{l:T prism_action}" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+    <v:ContentBrowserView DataContext="{Binding ModrinthPacks}" IsVisible="{Binding $parent[Window].((vm:NewInstanceViewModel)DataContext).IsModrinthPage}" />
+    <v:ContentBrowserView DataContext="{Binding CurseForgePacks}" IsVisible="{Binding $parent[Window].((vm:NewInstanceViewModel)DataContext).IsCurseForgePage}" />
+    <Grid RowDefinitions="*,12,*" IsVisible="{Binding IsCustomPage}">
+      <Grid ColumnDefinitions="*,10,170">
+        <DockPanel>
+          <TextBox DockPanel.Dock="Bottom" Watermark="{l:T common_search}" Text="{Binding VersionSearch}" Margin="0,6,0,0" />
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,110,80" Margin="12,0,12,4">
+            <TextBlock Text="{l:T new_colVersion}" Classes="muted" />
+            <TextBlock Grid.Column="1" Text="{l:T new_colReleased}" Classes="muted" />
+            <TextBlock Grid.Column="2" Text="{l:T new_colType}" Classes="muted" />
+          </Grid>
+          <Panel>
+            <ListBox ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}" Background="{DynamicResource PanelDarkBrush}" CornerRadius="4">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="mc:McVersion">
+                  <Grid ColumnDefinitions="*,110,80">
+                    <TextBlock Text="{Binding Id}" />
+                    <TextBlock Grid.Column="1" Text="{Binding ReleaseTime, StringFormat='{}{0:dd.MM.yyyy}'}" Classes="muted" />
+                    <TextBlock Grid.Column="2" Text="{Binding Type}" Classes="muted" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <ProgressBar IsIndeterminate="True" VerticalAlignment="Top" IsVisible="{Binding IsLoadingVersions}" />
+            <TextBlock Text="{Binding VersionsError}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="12" VerticalAlignment="Center" HorizontalAlignment="Center" />
+          </Panel>
+        </DockPanel>
+        <StackPanel Grid.Column="2" Spacing="4">
+          <TextBlock Text="{l:T new_show}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,4" />
+          <CheckBox Content="{l:T new_releases}" IsChecked="{Binding ShowReleases}" />
+          <CheckBox Content="{l:T new_snapshots}" IsChecked="{Binding ShowSnapshots}" />
+          <CheckBox Content="{l:T new_betas}" IsChecked="{Binding ShowBetas}" />
+          <CheckBox Content="{l:T new_alphas}" IsChecked="{Binding ShowAlphas}" />
+          <Button Content="{l:T common_refresh}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,8,0,0" Click="OnRefreshVersions" />
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="2" ColumnDefinitions="*,10,170">
+        <DockPanel>
+          <TextBox DockPanel.Dock="Bottom" Watermark="{l:T common_search}" Text="{Binding LoaderSearch}" Margin="0,6,0,0" />
+          <Panel>
+            <ListBox ItemsSource="{Binding LoaderVersions}" SelectedItem="{Binding SelectedLoaderVersion}" Background="{DynamicResource PanelDarkBrush}" CornerRadius="4">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="ld:LoaderVersion">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <ProgressBar IsIndeterminate="True" VerticalAlignment="Top" IsVisible="{Binding IsLoadingLoaders}" />
+            <Border Background="#F2F2F2" CornerRadius="3" Padding="12,8" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasLoaderMessage}">
+              <TextBlock Text="{Binding LoaderMessage}" Foreground="#333" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" MaxWidth="460" TextAlignment="Center" />
+            </Border>
+          </Panel>
+        </DockPanel>
+        <StackPanel Grid.Column="2" Spacing="2">
+          <TextBlock Text="{l:T new_loader}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,4" />
+          <RadioButton GroupName="loader" Content="{l:T loader_none}" IsChecked="{Binding IsVanilla}" />
+          <RadioButton GroupName="loader" Content="NeoForge" IsChecked="{Binding IsNeoForge}" />
+          <RadioButton GroupName="loader" Content="Forge" IsChecked="{Binding IsForge}" />
+          <RadioButton GroupName="loader" Content="Fabric" IsChecked="{Binding IsFabric}" />
+          <RadioButton GroupName="loader" Content="Quilt" IsChecked="{Binding IsQuilt}" />
+        </StackPanel>
+      </Grid>
+    </Grid>
+    </Panel>
+  </DockPanel>
+</Window>

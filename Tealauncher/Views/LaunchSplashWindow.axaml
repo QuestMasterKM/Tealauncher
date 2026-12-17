@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:c="using:Tealauncher.Controls"
+        x:Class="Tealauncher.Views.LaunchSplashWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Tealauncher"
+        Icon="avares://Tealauncher/Assets/icon.ico"
+        Width="400" Height="150" CanResize="False"
+        WindowStartupLocation="CenterScreen">
+  <Panel>
+    <Border>
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#1F2B25" Offset="0" />
+          <GradientStop Color="#0F1714" Offset="1" />
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+    <c:LeafCanvas Opacity="0.5" />
+    <Grid ColumnDefinitions="Auto,*" Margin="20,18">
+      <Image Source="avares://Tealauncher/Assets/icon.png" Width="56" Height="56" VerticalAlignment="Top" Margin="0,0,16,0" />
+      <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+        <TextBlock x:Name="TitleText" FontSize="17" FontWeight="SemiBold" Foreground="#EAF5EE" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding StatusText}" Foreground="#9DB8A8" FontSize="12" TextTrimming="CharacterEllipsis" />
+        <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" IsIndeterminate="{Binding IsProgressIndeterminate}" Height="6" Foreground="#7BC47F" Background="#26382E" CornerRadius="3" />
+      </StackPanel>
+    </Grid>
+  </Panel>
+</Window>

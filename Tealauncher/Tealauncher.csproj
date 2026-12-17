@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <AssemblyName>Tealauncher</AssemblyName>
+    <RootNamespace>Tealauncher</RootNamespace>
+    <Version>0.5.5</Version>
+    <Product>Tealauncher</Product>
+    <Company>Tealauncher</Company>
+    <Authors>QuestMasterKM</Authors>
+    <AssemblyTitle>Tealauncher</AssemblyTitle>
+    <Description>Tealauncher Minecraft launcher</Description>
+    <Copyright>Copyright © 2026 Tealauncher</Copyright>
+    <NeutralLanguage>ru</NeutralLanguage>
+    <NoWarn>$(NoWarn);MVVMTK0045</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Lang\*.json" />
+    <EmbeddedResource Include="Legal\*.txt" LogicalName="Legal/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="TealMod\*.*" LogicalName="TealMod/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Sounds\*.mp3" LogicalName="Sounds/%(Filename)%(Extension)" />
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="11.3.22" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <SelfContained Condition="'$(RuntimeIdentifier)' != ''">true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <CETCompat>false</CETCompat>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+</Project>

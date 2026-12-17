@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             xmlns:b="using:Tealauncher.Views.Blocks"
+             x:Class="Tealauncher.Views.Blocks.InstanceListBlock"
+             x:DataType="vm:MainWindowViewModel">
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="10,8,6,4">
+      <TextBlock Text="{l:T cards_library}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Classes="tool" Command="{Binding AddInstanceCommand}" ToolTip.Tip="{l:T main_addInstance}">
+        <c:AppIcon Kind="Plus" />
+      </Button>
+    </Grid>
+    <Panel c:InstancePanel.Enabled="True">
+      <ScrollViewer>
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding InstanceList}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InstanceViewModel">
+                <Border Classes="row" Classes.selected="{Binding IsSelected}" c:InstanceMenu.Enabled="True">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <c:BlockIcon Width="32" Height="32" Kind="{Binding IconKind}" ImagePath="{Binding IconImagePath}" Badge="{Binding LoaderBadge}" />
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding VersionText}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <b:ArchiveSection />
+        </StackPanel>
+      </ScrollViewer>
+      <Button Classes="link" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0" Command="{Binding AddInstanceCommand}" IsVisible="{Binding !InstanceList.Count}">
+        <TextBlock Text="{l:T main_emptyCreate}" Classes="muted" TextDecorations="Underline" TextWrapping="Wrap" TextAlignment="Center" />
+      </Button>
+    </Panel>
+  </DockPanel>
+</UserControl>

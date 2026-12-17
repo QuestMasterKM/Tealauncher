@@ -1,0 +1,192 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Tealauncher"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:c="using:Tealauncher.Controls"
+             xmlns:img="using:Avalonia.Media.Imaging"
+             x:Class="Tealauncher.Views.TicketsView"
+             x:DataType="vm:TicketsViewModel">
+  <Panel>
+    <StackPanel IsVisible="{Binding NeedLogin}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="380">
+      <TextBlock Text="{l:T ticket_needLogin}" TextWrapping="Wrap" TextAlignment="Center" />
+      <Button Classes="accent" HorizontalAlignment="Center" Content="{l:T ticket_login}" Command="{Binding LoginCommand}" />
+    </StackPanel>
+    <Grid IsVisible="{Binding HasToken}" ColumnDefinitions="250,*" ColumnSpacing="12">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,0,0,8">
+          <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" IsVisible="{Binding IsUser}" Command="{Binding NewCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:AppIcon Kind="Plus" Width="14" Height="14" />
+              <TextBlock Text="{l:T ticket_new}" />
+            </StackPanel>
+          </Button>
+          <TextBlock Text="{l:T ticket_all}" FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="{Binding IsAdmin}" />
+          <Button Grid.Column="1" ToolTip.Tip="{l:T main_reload}" Command="{Binding RefreshCommand}">
+            <c:AppIcon Kind="Refresh" Width="14" Height="14" />
+          </Button>
+        </Grid>
+        <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" CornerRadius="6">
+          <Panel>
+            <ListBox ItemsSource="{Binding Tickets}" SelectedItem="{Binding SelectedTicket}" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:TicketItemViewModel">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,2">
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,6,0,0" IsVisible="{Binding Unread}" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <TextBlock Text="{Binding Subject}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Background="{Binding StatusBrush}" CornerRadius="6" Padding="6,0">
+                          <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="White" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding InfoText}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="{l:T ticket_empty}" Classes="muted" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="12" />
+          </Panel>
+        </Border>
+      </DockPanel>
+
+      <Panel Grid.Column="1">
+        <TextBlock Text="{l:T ticket_pick}" Classes="muted" IsVisible="{Binding ShowPlaceholder}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+
+        <ScrollViewer IsVisible="{Binding IsNew}">
+          <StackPanel Spacing="8" Margin="0,0,10,0">
+            <TextBlock Text="{l:T ticket_newTitle}" FontSize="16" FontWeight="SemiBold" />
+            <TextBlock Text="{l:T ticket_category}" />
+            <ComboBox ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding SelectedCategory}" MinWidth="200">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:OptionItem">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="{l:T ticket_subject}" />
+            <TextBox Text="{Binding NewSubject}" MaxLength="100" />
+            <TextBlock Text="{l:T ticket_text}" />
+            <TextBox Text="{Binding NewText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="140" MaxLength="4000" VerticalContentAlignment="Top" Watermark="{l:T ticket_textWatermark}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Command="{Binding AttachNewCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:AppIcon Kind="Image" Width="14" Height="14" />
+                  <TextBlock Text="{l:T ticket_attach}" />
+                </StackPanel>
+              </Button>
+              <TextBlock Text="{l:T ticket_attachHint}" Classes="muted" FontSize="11" VerticalAlignment="Center" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding NewAttachments}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AttachmentViewModel">
+                  <Panel>
+                    <Image Source="{Binding Preview}" MaxWidth="120" MaxHeight="90" Stretch="Uniform" />
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Top" Padding="4" Content="✕" FontSize="10"
+                            Command="{Binding $parent[ItemsControl].((vm:TicketsViewModel)DataContext).RemoveAttachmentCommand}" CommandParameter="{Binding}" />
+                  </Panel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <CheckBox IsChecked="{Binding AttachLog}" Content="{l:T ticket_attachLog}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding AttachLog}">
+              <TextBlock Text="{l:T ticket_logInstance}" VerticalAlignment="Center" IsVisible="{Binding HasInstances}" />
+              <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding LogInstance}" MinWidth="200" IsVisible="{Binding HasInstances}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InstanceViewModel">
+                    <TextBlock Text="{Binding Name}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <TextBlock Text="{l:T ticket_attachLogHint}" Classes="muted" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding AttachLog}" />
+            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding Busy}" Height="4" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Content="{l:T common_cancel}" Command="{Binding CancelNewCommand}" />
+              <Button Classes="accent" Content="{l:T ticket_send}" Command="{Binding SubmitCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <DockPanel IsVisible="{Binding ShowConversation}">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding SelectedTicket.Subject, FallbackValue=''}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedTicket.InfoText, FallbackValue=''}" Classes="muted" FontSize="12" />
+            </StackPanel>
+            <Button Grid.Column="1" VerticalAlignment="Top" Content="{l:T ticket_close}" Command="{Binding CloseTicketCommand}" IsVisible="{Binding CanClose}" />
+          </Grid>
+          <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,8,0,0">
+            <TextBlock Text="{l:T ticket_closedHint}" Classes="muted" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding SelectedTicket.IsClosed, FallbackValue=False}" />
+            <ItemsControl ItemsSource="{Binding ReplyAttachments}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AttachmentViewModel">
+                  <Panel>
+                    <Image Source="{Binding Preview}" MaxWidth="90" MaxHeight="70" Stretch="Uniform" />
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Top" Padding="4" Content="✕" FontSize="10"
+                            Command="{Binding $parent[ItemsControl].((vm:TicketsViewModel)DataContext).RemoveAttachmentCommand}" CommandParameter="{Binding}" />
+                  </Panel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+              <Button VerticalAlignment="Stretch" ToolTip.Tip="{l:T ticket_attach}" Command="{Binding AttachReplyCommand}">
+                <c:AppIcon Kind="Image" Width="16" Height="16" />
+              </Button>
+              <TextBox Grid.Column="1" Text="{Binding ReplyText}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" MaxLength="4000" Watermark="{l:T ticket_replyWatermark}" />
+              <Button Grid.Column="2" Classes="accent" VerticalAlignment="Stretch" Content="{l:T ticket_reply}" Command="{Binding ReplyCommand}" />
+            </Grid>
+            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+          <ScrollViewer x:Name="MessagesScroll">
+            <ItemsControl ItemsSource="{Binding Messages}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TicketMessageViewModel">
+                  <Border HorizontalAlignment="{Binding Alignment}" MaxWidth="520" Margin="0,4" Padding="10,8" CornerRadius="8"
+                          Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="{Binding Header}" Classes="muted" FontSize="11" />
+                      <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                      <ItemsControl ItemsSource="{Binding Images}" IsVisible="{Binding HasImages}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="img:Bitmap">
+                            <Button Padding="2" Background="Transparent" Cursor="Hand"
+                                    Command="{Binding $parent[UserControl].((vm:TicketsViewModel)DataContext).OpenImageCommand}" CommandParameter="{Binding}">
+                              <Image Source="{Binding}" MaxWidth="160" MaxHeight="120" Stretch="Uniform" />
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <Button IsVisible="{Binding HasLog}" HorizontalAlignment="Left" Command="{Binding $parent[UserControl].((vm:TicketsViewModel)DataContext).ShowLogCommand}" CommandParameter="{Binding}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:AppIcon Kind="Log" Width="14" Height="14" />
+                          <TextBlock Text="{l:T ticket_showLog}" />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Panel>
+    </Grid>
+  </Panel>
+</UserControl>

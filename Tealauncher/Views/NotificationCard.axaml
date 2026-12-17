@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Tealauncher"
+             xmlns:s="using:Tealauncher.Services"
+             x:Class="Tealauncher.Views.NotificationCard"
+             x:DataType="s:NotificationItem">
+  <UserControl.Styles>
+    <Style Selector="Button.notifAction">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Button.notifClose">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="Button.notifClose:pointerover">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+    <Border Width="36" Height="36" CornerRadius="18" Background="{Binding Color}" VerticalAlignment="Top">
+      <Path Data="{Binding IconData}" Fill="White" Stretch="Uniform" Width="18" Height="18" />
+    </Border>
+    <StackPanel Grid.Column="1" Spacing="2">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="{Binding TypeText}" Foreground="{Binding Color}" FontSize="10" FontWeight="Bold" LetterSpacing="0.6" VerticalAlignment="Center" />
+        <TextBlock Text="·" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding TimeText}" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Text}" FontSize="12.5" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasText}" />
+      <ItemsControl ItemsSource="{Binding Buttons}" IsVisible="{Binding HasButtons}" Margin="0,6,0,0">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" Spacing="6" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="s:NotificationButton">
+            <Button Classes="notifAction" Content="{Binding Label}"
+                    Command="{Binding $parent[ItemsControl].((s:NotificationItem)DataContext).RunCommand}" CommandParameter="{Binding Action}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    <StackPanel Grid.Column="2" Spacing="8" HorizontalAlignment="Right">
+      <Button x:Name="CloseButton" Classes="notifClose" Content="✕" Click="OnClose" ToolTip.Tip="{l:T notif_remove}" />
+      <Ellipse x:Name="UnreadDot" Width="8" Height="8" Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Center" IsVisible="{Binding Unread}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

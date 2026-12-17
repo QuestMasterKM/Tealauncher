@@ -1,0 +1,99 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:sv="using:Tealauncher.Core.Servers"
+        xmlns:ld="using:Tealauncher.Core.Loaders"
+        xmlns:l="using:Tealauncher"
+        x:Class="Tealauncher.Views.CreateServerWindow"
+        x:DataType="vm:CreateServerViewModel"
+        Title="{l:T server_addTitle}"
+        Width="620" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" CanResize="False">
+  <StackPanel Margin="18" Spacing="12">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <RadioButton GroupName="mode" Content="{l:T server_add_fromInstance}" IsChecked="{Binding FromInstance}" />
+      <RadioButton GroupName="mode" Content="{l:T server_add_new}" IsChecked="{Binding IsNew}" />
+    </StackPanel>
+
+    <StackPanel Spacing="8" IsVisible="{Binding FromInstance}">
+      <TextBlock Text="{l:T server_add_pickInstance}" FontWeight="SemiBold" />
+      <TextBlock Text="{l:T server_add_noInstances}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Instances.Count}" />
+      <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding SelectedInstance}" HorizontalAlignment="Stretch" IsVisible="{Binding !!Instances.Count}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:InstanceViewModel">
+            <TextBlock>
+              <Run Text="{Binding Name}" FontWeight="SemiBold" />
+              <Run Text="   " />
+              <Run Text="{Binding VersionText}" />
+            </TextBlock>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBlock Text="{l:T server_createHint}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+    </StackPanel>
+
+    <StackPanel Spacing="8" IsVisible="{Binding IsNew}">
+      <TextBlock Text="{l:T server_add_core}" FontWeight="SemiBold" />
+      <ListBox ItemsSource="{Binding Cores}" SelectedItem="{Binding SelectedCore}" Background="Transparent">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="sv:ServerCore">
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="6,2" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Text="{Binding CoreHint}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+      <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+        <TextBlock Text="{l:T server_add_version}" VerticalAlignment="Center" />
+        <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
+          <ComboBox ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}" HorizontalAlignment="Stretch" MaxDropDownHeight="320" />
+          <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="60" Margin="8,0,0,0" IsVisible="{Binding LoadingVersions}" />
+        </Grid>
+        <TextBlock Grid.Row="1" Text="{l:T server_add_loader}" VerticalAlignment="Center" IsVisible="{Binding NeedsLoader}" />
+        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding LoaderVersions}" SelectedItem="{Binding SelectedLoaderVersion}" HorizontalAlignment="Stretch" MaxDropDownHeight="320" IsVisible="{Binding NeedsLoader}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="ld:LoaderVersion">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+      <TextBlock Text="{Binding VersionsError}" Foreground="#FF8A80" TextWrapping="Wrap" FontSize="12" IsVisible="{Binding !!VersionsError.Length}" />
+    </StackPanel>
+
+    <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+      <TextBlock Text="{l:T new_name}" VerticalAlignment="Center" />
+      <TextBox Grid.Column="1" Text="{Binding Name}" />
+      <TextBlock Grid.Row="1" Text="{l:T server_port}" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Port}" Minimum="1025" Maximum="65535" FormatString="0" />
+      <TextBlock Grid.Row="2" Text="{l:T settings_maxMemory}" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding Memory}" Minimum="1024" Maximum="65536" Increment="512" FormatString="0" />
+    </Grid>
+    <StackPanel Spacing="2">
+      <CheckBox Content="{l:T server_onlineMode}" IsChecked="{Binding OnlineMode}" />
+      <TextBlock Text="{l:T server_onlineModeHint}" Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="28,0,0,0" />
+    </StackPanel>
+    <StackPanel Spacing="2">
+      <CheckBox Content="{l:T server_skinsMod}" IsChecked="{Binding SkinsMod}" />
+      <TextBlock Text="{l:T server_skinsModHint}" Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="28,0,0,0" />
+    </StackPanel>
+
+    <Border Classes="panel" Padding="10">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{l:T server_eulaText}" TextWrapping="Wrap" FontSize="12" />
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <CheckBox Content="{l:T server_eulaCheck}" IsChecked="{Binding Eula}" />
+          <Button Classes="tool" Content="minecraft.net/eula" Command="{Binding OpenEulaCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="accent" MinWidth="110" HorizontalContentAlignment="Center" Content="{l:T server_create}" IsEnabled="{Binding CanCreate}" Click="OnCreate" />
+      <Button MinWidth="90" HorizontalContentAlignment="Center" Content="{l:T common_cancel}" IsCancel="True" Click="OnCancel" />
+    </StackPanel>
+  </StackPanel>
+</Window>

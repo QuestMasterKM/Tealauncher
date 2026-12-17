@@ -1,0 +1,34 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+        x:Class="Tealauncher.Views.TermsWindow"
+        Title="{l:T terms_title}"
+        Width="620" Height="640" MinWidth="460" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Panel>
+    <Border>
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#1F2B25" Offset="0" />
+          <GradientStop Color="#0F1714" Offset="1" />
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+    <c:LeafCanvas Opacity="0.5" />
+    <DockPanel Margin="24,20,24,20">
+      <TextBlock DockPanel.Dock="Top" Text="{l:T terms_title}" FontSize="22" FontWeight="SemiBold" Foreground="#EAF5EE" Margin="0,0,0,12" />
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,14,0,0">
+        <Button x:Name="AcceptButton" MinWidth="150" Height="38" CornerRadius="12" Background="#5FAF6A" Foreground="White" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontWeight="SemiBold" Content="{l:T terms_accept}" Click="OnAccept" />
+        <Button x:Name="CloseButton" MinWidth="120" Height="38" CornerRadius="12" Background="#2A3A31" Foreground="#DDEBE2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnClose">
+          <TextBlock x:Name="CloseText" Text="{l:T update_close}" />
+        </Button>
+      </StackPanel>
+      <Border Background="#B3141D18" CornerRadius="16" BorderBrush="#2E4337" BorderThickness="1" Padding="18,14">
+        <ScrollViewer>
+          <SelectableTextBlock x:Name="BodyText" Foreground="#DDEBE2" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+        </ScrollViewer>
+      </Border>
+    </DockPanel>
+  </Panel>
+</Window>

@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Tealauncher"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.NewsView"
+             x:DataType="vm:NewsListViewModel">
+  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8" IsVisible="{Binding IsAdmin}">
+        <Button Classes="accent" Command="{Binding NewCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:AppIcon Kind="Plus" Width="14" Height="14" />
+            <TextBlock Text="{l:T news_new}" />
+          </StackPanel>
+        </Button>
+        <Button ToolTip.Tip="{l:T main_reload}" Command="{Binding RefreshCommand}">
+          <c:AppIcon Kind="Refresh" Width="14" Height="14" />
+        </Button>
+      </StackPanel>
+      <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" CornerRadius="6">
+        <Panel>
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Items}" Margin="6">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:NewsItemViewModel">
+                  <Border Padding="12,10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderSoftBrush}">
+                    <StackPanel Spacing="6">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <Border Background="#C0392B" CornerRadius="8" Padding="7,1" VerticalAlignment="Center" IsVisible="{Binding Important}">
+                            <TextBlock Text="{l:T news_important}" FontSize="11" Foreground="White" />
+                          </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" IsVisible="{Binding $parent[UserControl].((vm:NewsListViewModel)DataContext).IsAdmin}">
+                          <Button ToolTip.Tip="{l:T news_edit}" Command="{Binding $parent[UserControl].((vm:NewsListViewModel)DataContext).EditCommand}" CommandParameter="{Binding}">
+                            <c:AppIcon Kind="Edit" Width="14" Height="14" />
+                          </Button>
+                          <Button ToolTip.Tip="{l:T news_delete}" Command="{Binding $parent[UserControl].((vm:NewsListViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}">
+                            <c:AppIcon Kind="Delete" Width="14" Height="14" />
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                      <TextBlock Text="{Binding Date}" Classes="muted" FontSize="11" />
+                      <Image Source="{Binding Image}" IsVisible="{Binding HasImage}" MaxHeight="260" HorizontalAlignment="Left" Stretch="Uniform" />
+                      <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding HasText}" />
+                      <Button Classes="link" HorizontalAlignment="Left" Content="{l:T news_openLink}" Command="{Binding OpenLinkCommand}" IsVisible="{Binding HasLink}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="12" />
+        </Panel>
+      </Border>
+    </DockPanel>
+
+    <ScrollViewer Grid.Column="1" Width="300" IsVisible="{Binding Editing}">
+      <StackPanel Spacing="8" Margin="0,0,8,0">
+        <TextBlock Text="{Binding EditHeader}" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="{l:T news_title}" />
+        <TextBox Text="{Binding EditTitle}" MaxLength="120" />
+        <TextBlock Text="{l:T news_text}" />
+        <TextBox Text="{Binding EditText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="140" MaxLength="8000" VerticalContentAlignment="Top" />
+        <TextBlock Text="{l:T news_link}" />
+        <TextBox Text="{Binding EditLink}" Watermark="https://…" />
+        <TextBlock Text="{l:T news_image}" />
+        <Image Source="{Binding EditImage}" IsVisible="{Binding HasEditImage}" MaxHeight="160" HorizontalAlignment="Left" Stretch="Uniform" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="{l:T news_pickImage}" Command="{Binding PickImageCommand}" />
+          <Button Content="{l:T news_removeImage}" Command="{Binding ClearImageCommand}" IsVisible="{Binding HasEditImage}" />
+        </StackPanel>
+        <CheckBox IsChecked="{Binding EditImportant}" Content="{l:T news_importantCheck}" />
+        <TextBlock Text="{l:T news_importantHint}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding Busy}" Height="4" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Content="{l:T common_cancel}" Command="{Binding CancelEditCommand}" />
+          <Button Classes="accent" Content="{l:T news_save}" Command="{Binding SaveCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

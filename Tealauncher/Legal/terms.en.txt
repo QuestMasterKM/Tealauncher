@@ -1,0 +1,29 @@
+Tealauncher Terms of Use
+Revision 1, November 7, 2026
+
+1. What Tealauncher is
+Tealauncher is a free unofficial Minecraft launcher. It is not affiliated with or endorsed by Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios. Tealauncher does not sell or distribute the game itself: Minecraft files are downloaded from Mojang's official servers. Mojang's rules expect you to own a purchased copy of Minecraft.
+
+2. Tealauncher account
+An account is needed for friends, chat, skins and playing together. You are responsible for keeping your password safe and for actions taken with your account. One nickname belongs to one account.
+
+3. What is not allowed
+Do not impersonate other players or the administration, send spam, insult or harass others, share malicious files, try to break into or overload the Tealauncher server or bypass its protection. Violations may lead to the account being restricted or deleted.
+
+4. What data we store
+The Tealauncher server stores: nickname, email address, password in a protected (irreversible) form, friends list, chat messages, skins and capes, mod lists you share with friends, and technical data (such as IP address) to protect against abuse. We do not sell or share this data with third parties. You can ask for your account and data to be deleted in our Discord.
+
+5. Mods, modpacks and skins from other sites
+Mods, modpacks, resource packs, shaders and skins are downloaded from Modrinth, CurseForge, Ely.by and other sites and are distributed under their own rules and licenses. Tealauncher is not responsible for their contents.
+
+6. Updates
+Tealauncher checks for updates at start-up. Every update is signed, and the launcher verifies the signature before installing. Some updates may be mandatory, for example security fixes; the launcher cannot be used without them. By downloading or updating Tealauncher you accept the current revision of these terms.
+
+7. No warranty
+Tealauncher is provided "as is". We try to keep everything working but cannot guarantee it is free of bugs and are not liable for lost worlds, saves or other data. Keep backups of important worlds.
+
+8. Changes to these terms
+The terms may change. The launcher will tell you about a new revision at start-up, and you will need to accept it to continue.
+
+9. Contact
+Questions, complaints and data deletion requests: discord.gg/EternalTea

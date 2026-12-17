@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:c="using:Tealauncher.Controls"
+        x:Class="Tealauncher.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="1040" Height="660" MinWidth="760" MinHeight="460"
+        WindowStartupLocation="CenterScreen">
+  <Panel>
+    <c:LayoutHost />
+    <StackPanel x:Name="NotifyHost" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,40" Spacing="10" Width="370" />
+    <Border x:Name="Toast" IsVisible="False" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,36"
+            Background="#2E9E5B" CornerRadius="8" Padding="18,10" BoxShadow="0 4 16 0 #60000000">
+      <Border.Transitions>
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.25" />
+        </Transitions>
+      </Border.Transitions>
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <PathIcon Data="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z" Width="16" Height="16" Foreground="White" />
+        <TextBlock x:Name="ToastText" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+  </Panel>
+</Window>

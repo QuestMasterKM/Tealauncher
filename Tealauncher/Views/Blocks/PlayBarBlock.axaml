@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             xmlns:acc="using:Tealauncher.Core.Accounts"
+             x:Class="Tealauncher.Views.Blocks.PlayBarBlock"
+             x:DataType="vm:MainWindowViewModel">
+  <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="6,4">
+    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+      <c:AppIcon Kind="Account" Width="20" Height="20" />
+      <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" MinWidth="170" PlaceholderText="{l:T main_noAccount}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="acc:Account">
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <Button Command="{Binding OpenAccountsCommand}" ToolTip.Tip="{l:T main_manageAccounts}">
+        <c:AppIcon Kind="Plus" />
+      </Button>
+    </StackPanel>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="18,0,0,0" VerticalAlignment="Center">
+      <c:BlockIcon Width="28" Height="28" Kind="{Binding Selected.IconKind}" ImagePath="{Binding Selected.IconImagePath}" Badge="{Binding Selected.LoaderBadge}" />
+      <ComboBox ItemsSource="{Binding InstanceList}" SelectedItem="{Binding Selected}" MinWidth="230" PlaceholderText="{l:T main_selectHint}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:InstanceViewModel">
+            <StackPanel>
+              <TextBlock Text="{Binding Name}" />
+              <TextBlock Text="{Binding VersionText}" Classes="muted" FontSize="11" />
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <Button Command="{Binding AddInstanceCommand}" ToolTip.Tip="{l:T main_addInstance}">
+        <c:AppIcon Kind="Plus" />
+      </Button>
+    </StackPanel>
+    <Button Grid.Column="3" Classes="play" MinWidth="220" Content="{Binding PlayButtonText}" Command="{Binding PlayOrStopCommand}" IsEnabled="{Binding CanPlay}" Margin="10,0" />
+    <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+      <Button Command="{Binding EditSelectedCommand}" IsEnabled="{Binding HasSelection}" ToolTip.Tip="{l:T action_edit}">
+        <c:AppIcon Kind="Edit" />
+      </Button>
+      <Button Command="{Binding FolderSelectedCommand}" IsEnabled="{Binding HasSelection}" ToolTip.Tip="{l:T action_folder}">
+        <c:AppIcon Kind="Folder" />
+      </Button>
+    </StackPanel>
+  </Grid>
+</UserControl>

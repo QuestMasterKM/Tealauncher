@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:v="using:Tealauncher.Views"
+        xmlns:l="using:Tealauncher"
+        x:Class="Tealauncher.Views.AppearanceWindow"
+        x:DataType="vm:AppearanceViewModel"
+        Title="{l:T appearance_title}"
+        Width="1100" Height="680" MinWidth="820" MinHeight="480"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="14">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+      <Button MinWidth="100" HorizontalContentAlignment="Center" Content="{l:T content_done}" Click="OnClose" IsCancel="True" />
+    </StackPanel>
+    <v:AppearanceView />
+  </DockPanel>
+</Window>

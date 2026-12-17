@@ -1,0 +1,69 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+        x:Class="Tealauncher.Views.PrismImportWindow"
+        x:DataType="vm:PrismImportViewModel"
+        Title="{l:T prism_title}"
+        Width="900" Height="640" MinWidth="700" MinHeight="440"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="14">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
+      <TextBlock Text="{l:T prism_hint}" TextWrapping="Wrap" Classes="muted" />
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <TextBlock Text="{l:T prism_folder}" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBox Grid.Column="1" Text="{Binding RootPath}" IsEnabled="{Binding NotImporting}" />
+        <Button Grid.Column="2" Margin="6,0,0,0" Content="{l:T new_browse}" Click="OnBrowse" IsEnabled="{Binding NotImporting}" />
+        <Button Grid.Column="3" Margin="6,0,0,0" Command="{Binding ScanCommand}" IsEnabled="{Binding NotImporting}" ToolTip.Tip="{l:T common_refresh}">
+          <c:AppIcon Kind="Refresh" />
+        </Button>
+      </Grid>
+    </StackPanel>
+
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,10,0,0">
+      <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" IsVisible="{Binding IsImporting}" />
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding SelectionText}" Classes="muted" FontSize="12" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Content="{l:T prism_selectAll}" Command="{Binding SelectAllCommand}" IsEnabled="{Binding NotImporting}" />
+          <Button Content="{l:T prism_selectNone}" Command="{Binding SelectNoneCommand}" IsEnabled="{Binding NotImporting}" />
+          <Button Classes="accent" Content="{l:T prism_import}" Command="{Binding ImportCommand}" IsVisible="{Binding NotImporting}" />
+          <Button Content="{l:T common_cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsImporting}" />
+          <Button Content="{l:T common_close}" Click="OnClose" IsEnabled="{Binding NotImporting}" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+
+    <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
+      <ListBox ItemsSource="{Binding Items}" Background="Transparent" IsEnabled="{Binding NotImporting}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:PrismItemViewModel">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,2">
+              <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" />
+              <c:BlockIcon Grid.Column="1" Width="36" Height="36" Margin="4,0,10,0" Kind="{Binding IconKind}" ImagePath="{Binding IconPath}" Badge="{Binding Badge}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <Border Background="{DynamicResource AccentBrush}" CornerRadius="3" Padding="5,0" IsVisible="{Binding AlreadyImported}" VerticalAlignment="Center">
+                    <TextBlock Text="{l:T prism_already}" FontSize="10" Foreground="{DynamicResource AccentTextBrush}" />
+                  </Border>
+                </StackPanel>
+                <TextBlock Classes="muted" FontSize="11">
+                  <Run Text="{Binding VersionText}" />
+                  <Run Text="   " />
+                  <Run Text="{Binding Group}" />
+                </TextBlock>
+                <TextBlock Text="{Binding ProblemsText}" Foreground="{DynamicResource WarningBrush}" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding HasProblems}" />
+              </StackPanel>
+              <TextBlock Grid.Column="3" Text="{Binding SizeText}" Classes="muted" VerticalAlignment="Center" Margin="10,0,4,0" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </DockPanel>
+</Window>

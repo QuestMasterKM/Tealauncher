@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             xmlns:b="using:Tealauncher.Views.Blocks"
+             x:Class="Tealauncher.Views.Blocks.InstanceCardsBlock"
+             x:DataType="vm:MainWindowViewModel">
+  <Panel c:InstancePanel.Enabled="True">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="16,12,16,0">
+        <TextBlock Text="{l:T cards_library}" Classes="header" FontSize="22" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="accent" Command="{Binding AddInstanceCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:AppIcon Kind="Plus" />
+            <TextBlock Text="{l:T main_addInstance}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <ScrollViewer>
+        <StackPanel Margin="10">
+          <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InstanceGroupViewModel">
+                <Expander Classes="group" Classes.drop="{Binding IsDropTarget}" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
+                  <Panel>
+                    <TextBlock Text="{l:T folder_dropHint}" Classes="muted" FontSize="12" Margin="8,10" IsVisible="{Binding IsEmpty}" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:InstanceViewModel">
+                      <Button Classes="card" Classes.selected="{Binding IsSelected}" Width="200" c:InstanceMenu.Enabled="True">
+                        <DockPanel>
+                          <Border DockPanel.Dock="Top" Height="120" Background="{DynamicResource PanelDarkBrush}" CornerRadius="{DynamicResource ThemeCornerRadius}" Margin="6,6,6,0">
+                            <Panel>
+                              <c:BlockIcon Width="72" Height="72" Badge="{Binding LoaderBadge}" Kind="{Binding IconKind}" ImagePath="{Binding IconImagePath}" />
+                              <Ellipse Width="12" Height="12" Fill="{DynamicResource SuccessBrush}" Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsRunning}" />
+                            </Panel>
+                          </Border>
+                          <Grid ColumnDefinitions="*,Auto" Margin="10,8,8,10">
+                            <StackPanel VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding VersionText}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="accent" Padding="10,6" Command="{Binding LaunchCommand}" IsEnabled="{Binding CanLaunch}" ToolTip.Tip="{l:T action_launch}">
+                              <c:AppIcon Kind="Play" />
+                            </Button>
+                          </Grid>
+                        </DockPanel>
+                      </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Panel>
+                </Expander>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <b:ArchiveSection />
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" IsVisible="{Binding !InstanceList.Count}">
+      <Button Classes="link" HorizontalAlignment="Center" Command="{Binding AddInstanceCommand}">
+        <TextBlock Text="{l:T main_emptyCreate}" Classes="muted" TextDecorations="Underline" />
+      </Button>
+      <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding AddInstanceCommand}" Content="{l:T main_addInstance}" />
+    </StackPanel>
+  </Panel>
+</UserControl>

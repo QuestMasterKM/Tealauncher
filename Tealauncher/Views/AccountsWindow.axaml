@@ -1,0 +1,93 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+        xmlns:acc="using:Tealauncher.Core.Accounts"
+        x:Class="Tealauncher.Views.AccountsWindow"
+        x:DataType="vm:AccountsViewModel"
+        Title="{l:T accounts_title}"
+        Width="820" Height="560" MinWidth="700" MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <Grid ColumnDefinitions="*,16,340" Margin="14">
+  <Border Grid.Column="2" Classes="panel" Padding="14">
+    <StackPanel Spacing="8">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Image Source="/Assets/icon.png" Width="28" Height="28" />
+        <TextBlock Text="{l:T social_title}" Classes="header" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock Text="{l:T social_hint}" TextWrapping="Wrap" Classes="muted" FontSize="12" />
+      <StackPanel Spacing="8" IsVisible="{Binding ShowAuthForm}">
+        <TextBox Text="{Binding SocialName}" Watermark="{l:T social_nick}" MaxLength="16" />
+        <TextBox Text="{Binding SocialEmail}" Watermark="{l:T social_email}" IsVisible="{Binding IsRegister}" />
+        <TextBox Text="{Binding SocialPassword}" Watermark="{l:T social_password}" PasswordChar="•" />
+        <TextBox Text="{Binding SocialPassword2}" Watermark="{l:T social_password2}" PasswordChar="•" IsVisible="{Binding IsRegister}" />
+        <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{Binding SocialButtonText}" Command="{Binding SocialSubmitCommand}" IsEnabled="{Binding !SocialBusy}" />
+        <Button Classes="tool" HorizontalAlignment="Center" Content="{Binding SocialSwitchText}" Command="{Binding SwitchSocialModeCommand}" />
+        <Button Classes="tool" HorizontalAlignment="Center" Content="{l:T social_forgot}" Command="{Binding StartForgotCommand}" IsVisible="{Binding ShowForgotLink}" />
+      </StackPanel>
+      <StackPanel Spacing="8" IsVisible="{Binding NeedVerify}">
+        <TextBlock Text="{l:T social_verifyTitle}" FontWeight="SemiBold" />
+        <TextBlock Text="{l:T social_verifyHint}" TextWrapping="Wrap" Classes="muted" FontSize="12" />
+        <TextBox Text="{Binding VerifyCode}" Watermark="{l:T social_code}" MaxLength="6" FontSize="18" HorizontalContentAlignment="Center" />
+        <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T social_verifyButton}" Command="{Binding VerifyCommand}" IsEnabled="{Binding !SocialBusy}" />
+        <Button Classes="tool" HorizontalAlignment="Center" Content="{l:T social_resendCode}" Command="{Binding ResendVerifyCommand}" />
+        <Button Classes="tool" HorizontalAlignment="Center" Content="{l:T social_backToLogin}" Command="{Binding CancelVerifyCommand}" />
+      </StackPanel>
+      <StackPanel Spacing="8" IsVisible="{Binding IsForgot}">
+        <TextBlock Text="{l:T social_forgotTitle}" FontWeight="SemiBold" />
+        <TextBlock Text="{l:T social_forgotHint}" TextWrapping="Wrap" Classes="muted" FontSize="12" IsVisible="{Binding ShowForgotStep1}" />
+        <TextBox Text="{Binding SocialName}" Watermark="{l:T social_login_or_email}" IsEnabled="{Binding ShowForgotStep1}" />
+        <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T social_sendCode}" Command="{Binding SendResetCodeCommand}" IsVisible="{Binding ShowForgotStep1}" IsEnabled="{Binding !SocialBusy}" />
+        <StackPanel Spacing="8" IsVisible="{Binding ShowForgotStep2}">
+          <TextBox Text="{Binding ResetCode}" Watermark="{l:T social_code}" MaxLength="6" FontSize="18" HorizontalContentAlignment="Center" />
+          <TextBox Text="{Binding SocialPassword}" Watermark="{l:T social_newPassword}" PasswordChar="•" />
+          <TextBox Text="{Binding SocialPassword2}" Watermark="{l:T social_password2}" PasswordChar="•" />
+          <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T social_changePassword}" Command="{Binding ResetPasswordCommand}" IsEnabled="{Binding !SocialBusy}" />
+          <Button Classes="tool" HorizontalAlignment="Center" Content="{l:T social_resendCode}" Command="{Binding SendResetCodeCommand}" />
+        </StackPanel>
+        <Button Classes="tool" HorizontalAlignment="Center" Content="{l:T social_backToLogin}" Command="{Binding CancelForgotCommand}" />
+      </StackPanel>
+      <TextBlock Text="{Binding SocialInfo}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" IsVisible="{Binding SocialInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Text="{Binding SocialError}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" IsVisible="{Binding SocialError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <Button Classes="tool" HorizontalAlignment="Center" Content="{l:T check_open}" Click="OnCheckConnection" IsVisible="{Binding SocialError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding SocialBusy}" />
+    </StackPanel>
+  </Border>
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
+      <TextBlock Text="{l:T accounts_addOffline}" FontWeight="SemiBold" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox Text="{Binding NewName}" Watermark="{l:T accounts_nameWatermark}" MaxLength="16" KeyDown="OnNameKey" />
+        <Button Grid.Column="1" Classes="accent" Content="{l:T accounts_add}" Command="{Binding AddOfflineCommand}" Margin="8,0,0,0" />
+      </Grid>
+      <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <Button IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T accounts_microsoftSoon}" />
+    </StackPanel>
+
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,10,0,0">
+      <TextBlock Text="{Binding DefaultText}" Classes="muted" />
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button Content="{l:T accounts_setDefault}" Command="{Binding SetDefaultCommand}" />
+        <Button Content="{l:T accounts_remove}" Command="{Binding RemoveCommand}" />
+        <Button Content="{l:T common_close}" Click="OnClose" />
+      </StackPanel>
+    </StackPanel>
+
+    <ListBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding Selected}" Background="{DynamicResource PanelDarkBrush}" CornerRadius="4">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="acc:Account">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <c:AppIcon Kind="Account" />
+            <StackPanel>
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding TypeLabel}" Classes="muted" FontSize="11" />
+            </StackPanel>
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+  </Grid>
+</Window>

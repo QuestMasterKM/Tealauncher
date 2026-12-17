@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.FolderPageView"
+             x:DataType="vm:FolderPageViewModel">
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+      <TextBox Watermark="{l:T common_search}" Text="{Binding Filter}" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0">
+        <Button Content="{l:T files_download}" Click="OnDownload" Classes="accent" IsVisible="{Binding CanDownload}" />
+        <Button Content="{l:T files_add}" Click="OnAdd" />
+        <Button Content="{l:T files_folder}" Command="{Binding OpenFolderCommand}" />
+        <Button Command="{Binding RefreshCommand}" ToolTip.Tip="{l:T common_refresh}">
+          <c:AppIcon Kind="Refresh" />
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8" ItemSpacing="6" LineSpacing="6">
+      <Button Classes="accent" IsVisible="{Binding IsWorlds}" IsEnabled="{Binding HasSelection}" Command="{Binding PlayWorldCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:AppIcon Kind="Play" />
+          <TextBlock Text="{l:T world_play}" />
+        </StackPanel>
+      </Button>
+      <Button Content="{l:T world_copy}" IsVisible="{Binding IsWorlds}" IsEnabled="{Binding HasSelection}" Command="{Binding CopyWorldCommand}" />
+      <Button Content="{l:T mods_check}" IsVisible="{Binding IsMods}" IsEnabled="{Binding !CheckingUpdates}" Command="{Binding CheckUpdatesCommand}" />
+      <Button Classes="accent" Content="{l:T mods_updateAll}" IsVisible="{Binding CanUpdateAll}" Command="{Binding UpdateAllCommand}" />
+      <Button Content="{l:T files_open}" IsEnabled="{Binding HasSelection}" Command="{Binding OpenItemCommand}" />
+      <Button Content="{l:T files_rename}" IsVisible="{Binding !IsMods}" IsEnabled="{Binding HasSelection}" Command="{Binding RenameItemCommand}" />
+      <Button Content="{l:T files_delete}" IsEnabled="{Binding HasSelection}" Command="{Binding DeleteItemCommand}" />
+      <TextBlock Text="{Binding UpdateStatus}" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding IsMods}" Margin="6,0,0,0" />
+    </WrapPanel>
+
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Summary}" Classes="muted" Margin="0,6,0,0" />
+    <Border x:Name="DropZone" Classes="list" Background="{DynamicResource PanelDarkBrush}" CornerRadius="4" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" DragDrop.AllowDrop="True">
+      <Panel>
+        <ListBox IsVisible="{Binding IsList}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" Background="Transparent" DoubleTapped="OnItemDoubleTapped">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:FileEntryViewModel">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ToolTip.Tip="{Binding Tip}" Background="Transparent">
+                <CheckBox IsChecked="{Binding IsEnabled}" IsVisible="{Binding CanToggle}" Margin="0,0,6,0" ToolTip.Tip="{l:T files_toggleTip}" />
+                <Border Grid.Column="1" Width="36" Height="36" CornerRadius="4" ClipToBounds="True" Margin="0,0,10,0" Background="{DynamicResource BorderSoftBrush}">
+                  <Panel>
+                    <Image Source="{Binding Icon}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" IsVisible="{Binding HasIcon}" />
+                    <c:AppIcon Kind="{Binding FallbackIcon}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasIcon}" Opacity="0.6" />
+                  </Panel>
+                </Border>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Subtitle}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" IsVisible="{Binding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+                <Button Grid.Column="3" Classes="accent" Margin="10,0" VerticalAlignment="Center" IsVisible="{Binding HasUpdate}" IsEnabled="{Binding !Updating}"
+                        Content="{Binding UpdateText}" Command="{Binding $parent[UserControl].((vm:FolderPageViewModel)DataContext).UpdateItemCommand}" CommandParameter="{Binding}" />
+                <TextBlock Grid.Column="4" Text="{Binding SizeText}" Classes="muted" VerticalAlignment="Center" Margin="8,0,4,0" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <ListBox IsVisible="{Binding IsScreenshots}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" Background="Transparent" DoubleTapped="OnItemDoubleTapped"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:FileEntryViewModel">
+              <StackPanel Width="200" Spacing="4" Margin="2">
+                <Border Height="113" CornerRadius="4" ClipToBounds="True" Background="{DynamicResource BorderSoftBrush}">
+                  <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+                </Border>
+                <TextBlock Text="{Binding Name}" FontSize="11" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <TextBlock Text="{l:T files_dropHint}" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Items.Count}" />
+      </Panel>
+    </Border>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,141 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+        x:Class="Tealauncher.Views.LayoutEditorWindow"
+        x:DataType="vm:LayoutEditorViewModel"
+        Title="{l:T editor_title}"
+        Width="1280" Height="760" MinWidth="1000" MinHeight="560"
+        WindowStartupLocation="CenterOwner">
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:ZoneViewModel">
+      <Border Classes="zone" Tag="{Binding Key}" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource MutedTextBrush}" BorderThickness="2" CornerRadius="4" Padding="6" MinHeight="54" DragDrop.AllowDrop="True">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="12" />
+          <ItemsControl ItemsSource="{Binding Blocks}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:BlockChipViewModel">
+                <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" CornerRadius="4" Padding="6,4" Margin="0,3" Cursor="SizeAll" PointerPressed="OnChipPressed">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ButtonsSummary}" Classes="muted" FontSize="10" TextWrapping="Wrap" IsVisible="{Binding CanConfigure}" />
+                    <StackPanel Orientation="Horizontal" Spacing="1" HorizontalAlignment="Right">
+                      <Button Padding="5,1" Command="{Binding ConfigureCommand}" IsVisible="{Binding CanConfigure}" ToolTip.Tip="{l:T editor_buttons}">
+                        <c:AppIcon Kind="Settings" Width="12" Height="12" />
+                      </Button>
+                      <Button Padding="5,1" Content="▲" FontSize="10" Command="{Binding UpCommand}" />
+                      <Button Padding="5,1" Content="▼" FontSize="10" Command="{Binding DownCommand}" />
+                      <Button Padding="5,1" Content="✕" FontSize="10" Command="{Binding RemoveCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <DockPanel Margin="12">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,220,16,Auto,*,Auto" Margin="0,0,0,10">
+      <TextBlock Text="{l:T editor_base}" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <ComboBox Grid.Column="1" ItemsSource="{Binding Bases}" SelectedItem="{Binding SelectedBase}" HorizontalAlignment="Stretch">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LayoutOption">
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBlock Grid.Column="3" Text="{l:T editor_name}" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <TextBox Grid.Column="4" Text="{Binding Name}" />
+      <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8" Margin="10,0,0,0">
+        <Button Classes="accent" Content="{l:T editor_save}" Command="{Binding SaveCommand}" />
+        <Button Content="{l:T common_close}" Click="OnClose" />
+      </StackPanel>
+    </Grid>
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0" />
+
+    <Grid ColumnDefinitions="230,12,440,12,*">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{l:T editor_palette}" Classes="header" Margin="0,0,0,4" />
+        <TextBlock DockPanel.Dock="Top" Text="{l:T editor_paletteHint}" Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6" />
+        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,8,0,0">
+          <ComboBox ItemsSource="{Binding ZoneList}" SelectedItem="{Binding TargetZone}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ZoneViewModel">
+                <TextBlock Text="{Binding Title}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Content="{l:T editor_addTo}" Command="{Binding AddSelectedCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+        </StackPanel>
+        <ListBox Classes="palette" ItemsSource="{Binding Palette}" SelectedItem="{Binding SelectedPalette}" Background="Transparent">
+          <ListBox.Styles>
+            <Style Selector="ListBox.palette ListBoxItem">
+              <Setter Property="Padding" Value="0" />
+              <Setter Property="Margin" Value="0,3" />
+            </Style>
+            <Style Selector="ListBox.palette Border.pitem">
+              <Setter Property="BorderBrush" Value="{DynamicResource MutedTextBrush}" />
+              <Setter Property="BorderThickness" Value="1" />
+            </Style>
+            <Style Selector="ListBox.palette ListBoxItem:selected Border.pitem">
+              <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter Property="BorderThickness" Value="2" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:PaletteItem">
+              <Border Classes="pitem" Background="{DynamicResource PanelBrush}" CornerRadius="4" Padding="8,5" Cursor="Hand" PointerPressed="OnPalettePressed">
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Description}" Classes="muted" FontSize="10" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <DockPanel Grid.Column="2">
+        <TextBlock DockPanel.Dock="Top" Text="{l:T editor_zones}" Classes="header" Margin="0,0,0,6" />
+        <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0">
+          <Grid ColumnDefinitions="140,*,50">
+            <TextBlock Text="{l:T editor_leftWidth}" VerticalAlignment="Center" />
+            <Slider Grid.Column="1" Minimum="48" Maximum="420" Value="{Binding LeftWidth}" />
+            <TextBlock Grid.Column="2" Text="{Binding LeftWidth, StringFormat='{}{0:0}'}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+          </Grid>
+          <Grid ColumnDefinitions="140,*,50">
+            <TextBlock Text="{l:T editor_rightWidth}" VerticalAlignment="Center" />
+            <Slider Grid.Column="1" Minimum="48" Maximum="420" Value="{Binding RightWidth}" />
+            <TextBlock Grid.Column="2" Text="{Binding RightWidth, StringFormat='{}{0:0}'}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+          </Grid>
+          <Button Content="{l:T editor_clear}" Command="{Binding ClearCommand}" HorizontalAlignment="Left" />
+        </StackPanel>
+        <ScrollViewer>
+          <Grid RowDefinitions="Auto,6,*,6,Auto" ColumnDefinitions="*,6,*,6,*">
+            <ContentControl Grid.ColumnSpan="5" Content="{Binding TopZone}" />
+            <ContentControl Grid.Row="2" Content="{Binding LeftZone}" />
+            <ContentControl Grid.Row="2" Grid.Column="2" Content="{Binding CenterZone}" />
+            <ContentControl Grid.Row="2" Grid.Column="4" Content="{Binding RightZone}" />
+            <ContentControl Grid.Row="4" Grid.ColumnSpan="5" Content="{Binding BottomZone}" />
+          </Grid>
+        </ScrollViewer>
+      </DockPanel>
+
+      <DockPanel Grid.Column="4">
+        <TextBlock DockPanel.Dock="Top" Text="{l:T appearance_preview}" Classes="header" Margin="0,0,0,6" />
+        <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" Padding="4">
+          <Viewbox Stretch="Uniform" VerticalAlignment="Top">
+            <Border Width="1040" Height="660" Background="{DynamicResource BackgroundBrush}" IsHitTestVisible="False" ClipToBounds="True">
+              <c:LayoutHost DataContext="{Binding Main}" Definition="{Binding $parent[Window].((vm:LayoutEditorViewModel)DataContext).PreviewDefinition}" />
+            </Border>
+          </Viewbox>
+        </Border>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

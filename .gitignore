@@ -1,0 +1,16 @@
+/*
+!/.gitignore
+!/Tealauncher/
+/Tealauncher/bin/
+/Tealauncher/obj/
+*.user
+.vs/
+.idea/
+.claude/
+CLAUDE.md
+PROJECT_NOTES.md
+*.log
+*.pfx
+*.key
+*.pem
+.env

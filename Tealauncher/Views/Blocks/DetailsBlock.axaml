@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             xmlns:acc="using:Tealauncher.Core.Accounts"
+             x:Class="Tealauncher.Views.Blocks.DetailsBlock"
+             x:DataType="vm:MainWindowViewModel">
+  <Panel>
+    <TextBlock Text="{l:T main_selectHint}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Margin="16,30" IsVisible="{Binding !HasSelection}" />
+    <StackPanel Margin="8,14,8,4" Spacing="2" IsVisible="{Binding HasSelection}">
+      <c:BlockIcon Width="72" Height="72" HorizontalAlignment="Center" Badge="{Binding Selected.LoaderBadge}" Kind="{Binding Selected.IconKind}" ImagePath="{Binding Selected.IconImagePath}" />
+      <TextBlock Text="{Binding Selected.Name}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <TextBlock Text="{Binding Selected.VersionText}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Classes="muted" FontSize="12" />
+    </StackPanel>
+  </Panel>
+</UserControl>

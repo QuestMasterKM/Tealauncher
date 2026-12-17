@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+        x:Class="Tealauncher.Views.UpdateWindow"
+        Title="Tealauncher"
+        Width="560" Height="600" MinWidth="460" MinHeight="460"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Panel>
+    <Border>
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#1F2B25" Offset="0" />
+          <GradientStop Color="#15201B" Offset="0.55" />
+          <GradientStop Color="#0F1714" Offset="1" />
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+    <c:LeafCanvas />
+    <DockPanel Margin="26,24,26,22">
+      <StackPanel DockPanel.Dock="Top" Spacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Image Source="avares://Tealauncher/Assets/icon.png" Width="34" Height="34" />
+          <TextBlock x:Name="TitleText" FontSize="24" FontWeight="SemiBold" Foreground="#EAF5EE" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="44,0,0,0">
+          <TextBlock x:Name="VersionText" Foreground="#9DB8A8" FontSize="12" VerticalAlignment="Center" />
+          <Border x:Name="MandatoryBadge" Background="#3A6B4A" CornerRadius="8" Padding="8,2" IsVisible="False">
+            <TextBlock Text="{l:T update_mandatory}" Foreground="#E3F7E8" FontSize="11" />
+          </Border>
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel DockPanel.Dock="Bottom" Spacing="12" Margin="0,14,0,0">
+        <ProgressBar x:Name="Progress" Minimum="0" Maximum="1" Height="6" IsVisible="False" Foreground="#7BC47F" Background="#26382E" CornerRadius="3" />
+        <TextBlock x:Name="StatusText" Foreground="#E8B4A8" FontSize="12" TextWrapping="Wrap" IsVisible="False" />
+        <WrapPanel>
+          <TextBlock Text="{l:T update_termsPrefix}" Foreground="#8FA99A" FontSize="11" VerticalAlignment="Center" />
+          <Button x:Name="TermsLink" Classes="tool" Padding="3,0" Click="OnTerms">
+            <TextBlock Text="{l:T update_termsLink}" Foreground="#9DDCA6" FontSize="11" TextDecorations="Underline" />
+          </Button>
+        </WrapPanel>
+        <Grid ColumnDefinitions="*,Auto">
+          <Button x:Name="DownloadButton" Grid.Column="0" HorizontalAlignment="Left" MinWidth="170" Height="40" CornerRadius="12" Background="#5FAF6A" Foreground="White" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" FontWeight="SemiBold" Click="OnDownload">
+            <TextBlock x:Name="DownloadText" Text="{l:T update_download}" />
+          </Button>
+          <Button x:Name="CloseButton" Grid.Column="1" MinWidth="130" Height="40" CornerRadius="12" Background="#2A3A31" Foreground="#DDEBE2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnClose">
+            <TextBlock x:Name="CloseText" Text="{l:T update_close}" />
+          </Button>
+        </Grid>
+      </StackPanel>
+
+      <Border Margin="0,18,0,0" Background="#B3141D18" CornerRadius="16" BorderBrush="#2E4337" BorderThickness="1" Padding="18,14">
+        <ScrollViewer>
+          <SelectableTextBlock x:Name="NotesText" Foreground="#DDEBE2" FontSize="14" LineHeight="21" TextWrapping="Wrap" />
+        </ScrollViewer>
+      </Border>
+    </DockPanel>
+  </Panel>
+</Window>

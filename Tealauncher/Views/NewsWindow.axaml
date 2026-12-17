@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Tealauncher"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        x:Class="Tealauncher.Views.NewsWindow"
+        x:DataType="vm:NewsItemViewModel"
+        Title="{Binding Title}"
+        Width="620" Height="560" MinWidth="420" MinHeight="320"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="20">
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,10">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <Border Background="#C0392B" CornerRadius="8" Padding="7,1" VerticalAlignment="Center" IsVisible="{Binding Important}">
+          <TextBlock Text="{l:T news_important}" FontSize="11" Foreground="White" />
+        </Border>
+      </StackPanel>
+      <TextBlock Text="{Binding Date}" Classes="muted" FontSize="12" />
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Classes="accent" Content="{l:T news_openLink}" Command="{Binding OpenLinkCommand}" IsVisible="{Binding HasLink}" />
+      <Button MinWidth="110" HorizontalContentAlignment="Center" Content="{l:T common_close}" Click="OnClose" />
+    </StackPanel>
+    <ScrollViewer>
+      <StackPanel Spacing="10">
+        <Image Source="{Binding Image}" IsVisible="{Binding HasImage}" MaxHeight="300" HorizontalAlignment="Left" Stretch="Uniform" />
+        <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

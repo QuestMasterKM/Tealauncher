@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             xmlns:acc="using:Tealauncher.Core.Accounts"
+             x:Class="Tealauncher.Views.Blocks.AccountBlock"
+             x:DataType="vm:MainWindowViewModel">
+  <Button Classes="tool" Margin="4,0">
+    <StackPanel Orientation="Horizontal" Spacing="6">
+      <c:AppIcon Kind="Account" />
+      <TextBlock Text="{Binding AccountButtonText}" VerticalAlignment="Center" />
+    </StackPanel>
+    <Button.Flyout>
+      <Flyout Placement="BottomEdgeAlignedRight">
+        <StackPanel Width="240" Spacing="6">
+          <TextBlock Text="{l:T main_accounts}" Classes="muted" />
+          <ListBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" MaxHeight="260">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="acc:Account">
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding TypeLabel}" Classes="muted" FontSize="11" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Button Content="{l:T main_manageAccounts}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding OpenAccountsCommand}" />
+        </StackPanel>
+      </Flyout>
+    </Button.Flyout>
+  </Button>
+</UserControl>

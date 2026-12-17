@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             x:Class="Tealauncher.Views.InstanceSettingsView"
+             x:DataType="vm:InstanceSettingsPageViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="10" MaxWidth="640" HorizontalAlignment="Left" Margin="0,0,18,8">
+      <TextBlock Text="{Binding VersionInfo}" FontWeight="SemiBold" />
+      <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+        <TextBlock Text="{l:T new_name}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Text="{Binding Name}" />
+        <TextBlock Grid.Row="1" Text="{l:T new_group}" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Group}" />
+      </Grid>
+
+      <Separator />
+      <CheckBox Content="{l:T isettings_memory}" IsChecked="{Binding OverrideMemory}" />
+      <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto" RowSpacing="8" IsEnabled="{Binding OverrideMemory}">
+        <TextBlock Text="{l:T settings_minMemory}" VerticalAlignment="Center" />
+        <NumericUpDown Grid.Column="1" Value="{Binding MinMemory}" Minimum="256" Maximum="65536" Increment="256" FormatString="0" />
+        <TextBlock Grid.Row="1" Text="{l:T settings_maxMemory}" VerticalAlignment="Center" />
+        <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding MaxMemory}" Minimum="512" Maximum="65536" Increment="512" FormatString="0" />
+      </Grid>
+
+      <Separator />
+      <CheckBox Content="{l:T isettings_java}" IsChecked="{Binding OverrideJava}" />
+      <TextBox Text="{Binding JavaPath}" Watermark="C:\Program Files\Java\jdk-21\bin\javaw.exe" IsEnabled="{Binding OverrideJava}" />
+      <TextBlock Text="{l:T settings_jvmArgs}" />
+      <TextBox Text="{Binding JvmArgs}" Watermark="-XX:+UseG1GC" />
+
+      <Separator />
+      <CheckBox Content="{l:T isettings_resolution}" IsChecked="{Binding OverrideResolution}" />
+      <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding OverrideResolution}">
+        <NumericUpDown Value="{Binding WindowWidth}" Minimum="320" Maximum="7680" Increment="10" FormatString="0" Width="140" />
+        <TextBlock Text="×" VerticalAlignment="Center" />
+        <NumericUpDown Value="{Binding WindowHeight}" Minimum="240" Maximum="4320" Increment="10" FormatString="0" Width="140" />
+      </StackPanel>
+
+      <Separator />
+      <CheckBox Content="{l:T isettings_tealMod}" IsChecked="{Binding TealModEnabled}" />
+      <TextBlock Text="{Binding TealModHint}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+        <Button Classes="accent" Content="{l:T common_save}" Command="{Binding SaveCommand}" />
+        <Button Content="{l:T action_folder}" Command="{Binding OpenFolderCommand}" />
+        <TextBlock Text="{Binding SavedText}" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Tealauncher.Controls"
+        x:Class="Tealauncher.Views.UninstallWindow"
+        Title="Tealauncher"
+        Icon="avares://Tealauncher/Assets/icon.ico"
+        Width="520" Height="360" CanResize="False"
+        WindowStartupLocation="CenterScreen">
+  <Panel>
+    <Border>
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#1F2B25" Offset="0" />
+          <GradientStop Color="#0F1714" Offset="1" />
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+    <c:LeafCanvas Opacity="0.6" />
+    <StackPanel Margin="30,28" Spacing="16">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Image Source="avares://Tealauncher/Assets/icon.png" Width="52" Height="52" />
+        <TextBlock x:Name="TitleText" FontSize="22" FontWeight="SemiBold" Foreground="#EAF5EE" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="380" />
+      </StackPanel>
+      <TextBlock x:Name="BodyText" Foreground="#C9DCCF" TextWrapping="Wrap" />
+      <CheckBox x:Name="DataCheck" Foreground="#DDEBE2" />
+      <TextBlock x:Name="DataHint" Foreground="#E8B4A8" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding #DataCheck.IsChecked}" />
+      <Grid ColumnDefinitions="*,Auto">
+        <Button x:Name="RemoveButton" MinWidth="160" Height="40" CornerRadius="12" Background="#A85A4E" Foreground="White" FontWeight="SemiBold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnRemove">
+          <TextBlock x:Name="RemoveText" />
+        </Button>
+        <Button x:Name="CancelButton" Grid.Column="1" MinWidth="120" Height="40" CornerRadius="12" Background="#2A3A31" Foreground="#DDEBE2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnCancel">
+          <TextBlock x:Name="CancelText" />
+        </Button>
+      </Grid>
+    </StackPanel>
+  </Panel>
+</Window>

@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.AppearanceView"
+             x:DataType="vm:AppearanceViewModel">
+  <Grid ColumnDefinitions="320,14,*">
+    <ScrollViewer>
+      <StackPanel Spacing="8" Margin="0,0,12,0">
+        <TextBlock Text="{l:T appearance_layout}" Classes="header" />
+        <ListBox ItemsSource="{Binding Layouts}" SelectedItem="{Binding SelectedLayout}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:LayoutOption">
+              <StackPanel Margin="0,2">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Description}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button Classes="accent" Content="{l:T appearance_constructor}" Command="{Binding OpenLayoutEditorCommand}" />
+          <Button Content="{l:T files_delete}" Command="{Binding DeleteLayoutCommand}" IsVisible="{Binding !SelectedLayout.Definition.BuiltIn, FallbackValue=False}" />
+        </StackPanel>
+
+        <TextBlock Text="{l:T appearance_theme}" Classes="header" Margin="0,12,0,0" />
+        <ListBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ThemeOption">
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2">
+                <Border Width="44" Height="26" BorderBrush="#80808080" BorderThickness="1" Background="{Binding BackgroundSwatch}" CornerRadius="3">
+                  <StackPanel Orientation="Horizontal" Margin="3" Spacing="2">
+                    <Border Width="12" Background="{Binding PanelSwatch}" />
+                    <Border Width="12" Background="{Binding AccentSwatch}" />
+                    <Border Width="8" Background="{Binding TextSwatch}" />
+                  </StackPanel>
+                </Border>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button Classes="accent" Content="{l:T appearance_themeEditor}" Command="{Binding OpenThemeEditorCommand}" />
+          <Button Content="{l:T files_delete}" Command="{Binding DeleteThemeCommand}" IsVisible="{Binding !SelectedTheme.Definition.BuiltIn, FallbackValue=False}" />
+        </StackPanel>
+
+        <TextBlock Text="{l:T appearance_icons}" Classes="header" Margin="0,12,0,0" />
+        <ComboBox ItemsSource="{Binding IconStyleOptions}" SelectedItem="{Binding SelectedIconStyle}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:IconStyleOption">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+          <c:AppIcon Kind="Play" Width="22" Height="22" />
+          <c:AppIcon Kind="Folder" Width="22" Height="22" />
+          <c:AppIcon Kind="Settings" Width="22" Height="22" />
+          <c:AppIcon Kind="Delete" Width="22" Height="22" />
+          <c:AppIcon Kind="Puzzle" Width="22" Height="22" />
+          <c:AppIcon Kind="Account" Width="22" Height="22" />
+        </StackPanel>
+        <TextBlock Text="{l:T appearance_instanceIconHint}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Column="2" Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" Padding="6">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{l:T appearance_preview}" Classes="muted" Margin="4,0,0,6" />
+        <Viewbox Stretch="Uniform">
+          <Border Width="1040" Height="660" Background="{DynamicResource BackgroundBrush}" IsHitTestVisible="False" ClipToBounds="True">
+            <c:LayoutHost DataContext="{Binding Main}" />
+          </Border>
+        </Viewbox>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,85 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#C0C0C0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BoxShadow" Value="inset -1 -1 0 0 #000000, inset 1 1 0 0 #FFFFFF, inset -2 -2 0 0 #808080, inset 2 2 0 0 #DFDFDF" />
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#C8C8C8" />
+    <Setter Property="Foreground" Value="#000000" />
+  </Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#C0C0C0" />
+    <Setter Property="BoxShadow" Value="inset 1 1 0 0 #000000, inset -1 -1 0 0 #FFFFFF, inset 2 2 0 0 #808080, inset -2 -2 0 0 #DFDFDF" />
+  </Style>
+  <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#C0C0C0" />
+    <Setter Property="Foreground" Value="#000000" />
+    <Setter Property="BoxShadow" Value="inset -1 -1 0 0 #000000, inset 1 1 0 0 #FFFFFF, inset -2 -2 0 0 #808080, inset 2 2 0 0 #DFDFDF, 0 0 0 1 #000000" />
+  </Style>
+  <Style Selector="Button.tool /template/ ContentPresenter#PART_ContentPresenter, Button.side /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+  <Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.side:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="inset -1 -1 0 0 #808080, inset 1 1 0 0 #FFFFFF" />
+  </Style>
+  <Style Selector="Button.tile.selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#000080" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+  <Style Selector="Button.tile /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+
+  <Style Selector="Expander.group /template/ ToggleButton#ExpanderHeader">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#80FFFFFF" />
+  </Style>
+  <Style Selector="Button.tile TextBlock">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+
+  <Style Selector="TextBox /template/ Border#PART_BorderElement, AutoCompleteBox TextBox /template/ Border#PART_BorderElement">
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BoxShadow" Value="inset 1 1 0 0 #808080, inset 2 2 0 0 #000000, inset -1 -1 0 0 #FFFFFF, inset -2 -2 0 0 #DFDFDF" />
+  </Style>
+  <Style Selector="ComboBox /template/ Border#Background">
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BoxShadow" Value="inset 1 1 0 0 #808080, inset 2 2 0 0 #000000, inset -1 -1 0 0 #FFFFFF" />
+  </Style>
+
+  <Style Selector="Border.toolbar, Border.statusbar, Border.sidepanel, Border.panel">
+    <Setter Property="BoxShadow" Value="inset -1 -1 0 0 #808080, inset 1 1 0 0 #FFFFFF" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="Border.list">
+    <Setter Property="BoxShadow" Value="inset 1 1 0 0 #808080, inset 2 2 0 0 #000000, inset -1 -1 0 0 #FFFFFF" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#000080" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="ListBoxItem:selected TextBlock">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="ProgressBar /template/ Border#ProgressBarTrack">
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="Border.row.selected">
+    <Setter Property="Background" Value="#000080" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="Border.row.selected TextBlock">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+</Styles>

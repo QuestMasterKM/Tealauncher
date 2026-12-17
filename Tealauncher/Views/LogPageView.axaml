@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.LogPageView"
+             x:DataType="vm:LogPageViewModel">
+  <DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <CheckBox Content="{l:T log_autoscroll}" IsChecked="{Binding AutoScroll}" Margin="0,0,14,0" />
+      <CheckBox Content="{l:T log_wrap}" IsChecked="{Binding WrapLines}" Margin="0,0,14,0" />
+      <Button Content="{l:T log_copy}" Click="OnCopy" Margin="0,0,6,0" />
+      <Button Content="{l:T log_clear}" Command="{Binding ClearCommand}" />
+    </WrapPanel>
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,8,0,0">
+      <TextBox x:Name="SearchBox" Watermark="{l:T common_search}" Text="{Binding Search}" KeyDown="OnSearchKey" />
+      <Button Grid.Column="1" Content="{l:T log_find}" Margin="6,0,0,0" Click="OnFind" />
+      <Button Grid.Column="2" Content="{l:T log_bottom}" Margin="6,0,0,0" Click="OnBottom" />
+    </Grid>
+    <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
+      <ListBox x:Name="LogList" Classes="log" ItemsSource="{Binding Lines}" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LogLine">
+            <SelectableTextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontFamily="Cascadia Mono,Consolas,Menlo,monospace" FontSize="12" TextWrapping="{Binding $parent[UserControl].((vm:LogPageViewModel)DataContext).Wrapping}" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </DockPanel>
+</UserControl>

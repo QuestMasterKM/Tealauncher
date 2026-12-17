@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.VersionPageView"
+             x:DataType="vm:VersionPageViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,10,0,0">
+      <TextBlock Text="{Binding Message}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="accent" Content="{l:T version_change}" Command="{Binding ChangeVersionCommand}" />
+        <Button Content="{l:T instance_reinstall}" Command="{Binding ReinstallCommand}" />
+      </StackPanel>
+    </StackPanel>
+    <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" Margin="12,8">
+          <TextBlock Text="{l:T version_component}" Classes="muted" />
+          <TextBlock Grid.Column="1" Text="{l:T new_colVersion}" Classes="muted" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Components}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ComponentRow">
+              <Grid ColumnDefinitions="*,*" Margin="12,6">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="{Binding Version}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DockPanel>
+    </Border>
+  </DockPanel>
+</UserControl>

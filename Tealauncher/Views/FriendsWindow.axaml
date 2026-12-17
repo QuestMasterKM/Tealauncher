@@ -1,0 +1,142 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+        x:Class="Tealauncher.Views.FriendsWindow"
+        x:DataType="vm:SocialViewModel"
+        Title="{l:T friends_title}"
+        Width="980" Height="680" MinWidth="760" MinHeight="460"
+        WindowStartupLocation="CenterOwner">
+  <Panel>
+    <Grid ColumnDefinitions="330,*" IsVisible="{Binding IsLoggedIn}">
+      <Border Classes="sidepanel" BorderThickness="0,0,1,0">
+        <DockPanel Margin="12">
+          <StackPanel DockPanel.Dock="Top" Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse Width="10" Height="10" Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding IsConnected}" />
+              <Ellipse Width="10" Height="10" Fill="{DynamicResource WarningBrush}" IsVisible="{Binding !IsConnected}" />
+              <TextBlock Text="{Binding ConnectionText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <Border Classes="panel" Padding="10">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{l:T friends_myWorld}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding HostingText}" TextWrapping="Wrap" Classes="muted" FontSize="12" />
+                <TextBlock Text="{l:T friends_whoCanJoin}" FontSize="12" />
+                <ComboBox ItemsSource="{Binding JoinModes}" SelectedItem="{Binding SelectedJoinMode}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:OptionItem">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding AddName}" Watermark="{l:T friends_addWatermark}" MaxLength="16" KeyDown="OnAddKey" />
+              <Button Grid.Column="1" Classes="accent" Margin="6,0,0,0" Command="{Binding AddFriendCommand}" ToolTip.Tip="{l:T friends_add}">
+                <c:AppIcon Kind="Plus" />
+              </Button>
+            </Grid>
+            <TextBlock Text="{Binding Message}" Classes="muted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+            <ItemsControl ItemsSource="{Binding Requests}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RequestViewModel">
+                  <Border Classes="panel" Padding="8,6" Margin="0,2">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" />
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0">
+                        <Button Classes="accent" Padding="8,3" Content="{l:T friends_accept}" Command="{Binding AcceptCommand}" IsVisible="{Binding Incoming}" />
+                        <Button Padding="8,3" Content="✕" Command="{Binding DeclineCommand}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{l:T friends_list}" FontWeight="SemiBold" Margin="0,4,0,0" />
+          </StackPanel>
+
+          <Panel>
+            <TextBlock Text="{l:T friends_empty}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Friends.Count}" />
+            <ListBox ItemsSource="{Binding Friends}" SelectedItem="{Binding SelectedFriend}" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:FriendViewModel">
+                  <Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent">
+                    <Grid.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="{l:T friends_chat}" Command="{Binding ChatCommand}" />
+                        <MenuItem Header="{l:T friends_join}" Command="{Binding JoinCommand}" IsEnabled="{Binding CanJoin}" />
+                        <MenuItem Header="{l:T friends_invite}" Command="{Binding InviteCommand}" IsEnabled="{Binding CanInvite}" />
+                        <Separator />
+                        <MenuItem Header="{l:T friends_remove}" Command="{Binding RemoveCommand}" />
+                      </ContextMenu>
+                    </Grid.ContextMenu>
+                    <Ellipse Width="10" Height="10" Fill="{Binding StatusColor}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <StackPanel Grid.Column="1">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{Binding Username}" FontWeight="SemiBold" />
+                        <Border Background="{DynamicResource DangerBrush}" CornerRadius="8" Padding="6,0" IsVisible="{Binding HasUnread}" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Unread}" FontSize="10" Foreground="White" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding StatusText}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                      <Button Classes="accent" Padding="8,3" Content="{l:T friends_join}" Command="{Binding JoinCommand}" IsVisible="{Binding CanJoin}" />
+                      <Button Padding="8,3" Content="{l:T friends_invite}" Command="{Binding InviteCommand}" IsVisible="{Binding CanInvite}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Panel>
+        </DockPanel>
+      </Border>
+
+      <Panel Grid.Column="1">
+        <TextBlock Text="{l:T friends_pickChat}" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasSelectedFriend}" />
+        <DockPanel Margin="12" IsVisible="{Binding HasSelectedFriend}">
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock Text="{Binding SelectedFriend.Username}" Classes="header" />
+            <TextBlock Text="{Binding SelectedFriend.StatusText}" Classes="muted" FontSize="12" />
+          </StackPanel>
+          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+            <TextBox Text="{Binding ChatText}" Watermark="{l:T friends_chatWatermark}" KeyDown="OnChatKey" MaxLength="2000" />
+            <Button Grid.Column="1" Classes="accent" Margin="6,0,0,0" Content="{l:T friends_send}" Command="{Binding SendChatCommand}" />
+          </Grid>
+          <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" Padding="8">
+            <ScrollViewer x:Name="ChatScroll">
+              <ItemsControl x:Name="ChatItems" ItemsSource="{Binding Messages}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ChatLineViewModel">
+                    <Border HorizontalAlignment="{Binding Alignment}" MaxWidth="460" Margin="0,3" Padding="10,6" CornerRadius="8" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
+                      <StackPanel>
+                        <TextBlock FontSize="11" Classes="muted">
+                          <Run Text="{Binding From}" />
+                          <Run Text="  " />
+                          <Run Text="{Binding TimeText}" />
+                        </TextBlock>
+                        <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+        </DockPanel>
+      </Panel>
+    </Grid>
+
+    <StackPanel IsVisible="{Binding !IsLoggedIn}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" MaxWidth="420">
+      <c:AppIcon Kind="Friends" Width="48" Height="48" HorizontalAlignment="Center" />
+      <TextBlock Text="{l:T friends_loginTitle}" Classes="header" HorizontalAlignment="Center" />
+      <TextBlock Text="{l:T friends_loginText}" TextWrapping="Wrap" TextAlignment="Center" Classes="muted" Width="400" />
+      <Button Classes="accent" HorizontalAlignment="Center" Content="{l:T friends_loginButton}" Click="OnOpenAccounts" />
+    </StackPanel>
+  </Panel>
+</Window>

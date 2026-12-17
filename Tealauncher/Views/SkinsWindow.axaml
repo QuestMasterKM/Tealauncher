@@ -1,0 +1,99 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+        x:Class="Tealauncher.Views.SkinsWindow"
+        x:DataType="vm:SkinsViewModel"
+        Title="{l:T skins_title}"
+        Width="900" Height="620" MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+  <Grid ColumnDefinitions="340,*">
+    <Border Classes="sidepanel" BorderThickness="0,0,1,0">
+      <DockPanel Margin="12">
+        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,8,0,0">
+          <TextBlock Text="{Binding SourceText}" Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+          <Button HorizontalAlignment="Center" Command="{Binding ToggleModelCommand}" IsEnabled="{Binding HasAccount}">
+            <Panel>
+              <TextBlock Text="{l:T skins_modelSlim}" IsVisible="{Binding Slim}" />
+              <TextBlock Text="{l:T skins_modelClassic}" IsVisible="{Binding !Slim}" />
+            </Panel>
+          </Button>
+          <TextBlock Text="{l:T skins_dragHint}" Classes="muted" FontSize="11" HorizontalAlignment="Center" />
+        </StackPanel>
+        <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
+          <Panel>
+            <c:SkinPreview Skin="{Binding Skin}" Cape="{Binding Cape}" Slim="{Binding Slim}" />
+            <ProgressBar IsIndeterminate="True" VerticalAlignment="Top" IsVisible="{Binding IsBusy}" />
+          </Panel>
+        </Border>
+      </DockPanel>
+    </Border>
+
+    <Panel Grid.Column="1">
+      <ScrollViewer IsVisible="{Binding HasAccount}">
+        <StackPanel Margin="16" Spacing="10">
+          <TextBlock Text="{l:T skins_mySkin}" Classes="header" />
+          <TextBlock Text="{l:T skins_mySkinHint}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="accent" Click="OnUploadSkin">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:AppIcon Kind="Download" />
+                <TextBlock Text="{l:T skins_upload}" />
+              </StackPanel>
+            </Button>
+            <Button Content="{l:T skins_resetButton}" Command="{Binding ResetCommand}" />
+          </StackPanel>
+
+          <TextBlock Text="{l:T skins_import}" Classes="header" Margin="0,8,0,0" />
+          <TextBlock Text="{l:T skins_importHint}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+          <Grid ColumnDefinitions="*,8,150,8,Auto">
+            <TextBox Text="{Binding ImportName}" Watermark="{l:T social_nick}" MaxLength="16" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding Sources}" SelectedItem="{Binding ImportSource}" HorizontalAlignment="Stretch" PlaceholderText="{l:T skins_source}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:OptionItem">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="4" Content="{l:T skins_importButton}" Command="{Binding ImportCommand}" />
+          </Grid>
+
+          <TextBlock Text="{l:T skins_cape}" Classes="header" Margin="0,8,0,0" />
+          <TextBlock Text="{l:T skins_capeHint}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+          <ItemsControl ItemsSource="{Binding Capes}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:CapeOption">
+                <Button Classes="card" Classes.selected="{Binding IsSelected}" Width="92" Height="118" Margin="4" Click="OnCapeClick" Tag="{Binding}">
+                  <StackPanel Spacing="4" Margin="6">
+                    <Panel Height="72">
+                      <c:CapeThumb Source="{Binding Preview}" Width="45" Height="72" HorizontalAlignment="Center" />
+                      <TextBlock Text="✕" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="muted" IsVisible="{Binding Id, Converter={x:Static vm:Converters.IsNone}}" />
+                      <TextBlock Text="+" FontSize="34" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="muted" IsVisible="{Binding Id, Converter={x:Static vm:Converters.IsCustom}}" />
+                    </Panel>
+                    <TextBlock Text="{Binding Name}" FontSize="11" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <CheckBox Content="{l:T skins_enabled}" IsChecked="{Binding SkinsEnabled}" Margin="0,8,0,0" />
+          <TextBlock Text="{l:T skins_enabledHint}" Classes="muted" TextWrapping="Wrap" FontSize="11" />
+          <TextBlock Text="{Binding Message}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <StackPanel IsVisible="{Binding !HasAccount}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Width="380">
+        <TextBlock Text="{l:T skins_needAccount}" Classes="header" HorizontalAlignment="Center" />
+        <TextBlock Text="{l:T skins_needAccountText}" TextWrapping="Wrap" TextAlignment="Center" Classes="muted" />
+        <Button Classes="accent" HorizontalAlignment="Center" Content="{l:T friends_loginButton}" Command="{Binding OpenAccountsCommand}" />
+      </StackPanel>
+    </Panel>
+  </Grid>
+</Window>

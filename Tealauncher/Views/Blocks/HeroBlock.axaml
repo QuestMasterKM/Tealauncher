@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             xmlns:acc="using:Tealauncher.Core.Accounts"
+             x:Class="Tealauncher.Views.Blocks.HeroBlock"
+             x:DataType="vm:MainWindowViewModel">
+  <Panel ClipToBounds="True">
+    <c:Landscape x:Name="Scenery" />
+    <Border Background="{DynamicResource BackgroundImageBrush}" />
+    <Border VerticalAlignment="Bottom" Height="140">
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Color="#00000000" Offset="0" />
+          <GradientStop Color="#B0000000" Offset="1" />
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+    <StackPanel VerticalAlignment="Bottom" Margin="28,0,28,22" Spacing="4">
+      <TextBlock Text="{Binding Selected.Name, FallbackValue=Tealauncher}" FontSize="34" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis" />
+      <TextBlock Text="{Binding Selected.VersionText}" FontSize="15" Foreground="#E0FFFFFF" />
+      <TextBlock Text="{Binding SelectedInfo}" FontSize="12" Foreground="#B0FFFFFF" TextTrimming="CharacterEllipsis" />
+    </StackPanel>
+  </Panel>
+</UserControl>

@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Tealauncher"
+        xmlns:v="using:Tealauncher.Views"
+        x:Class="Tealauncher.Views.AdminWindow"
+        Title="{l:T main_admin}"
+        Width="980" Height="720" MinWidth="680" MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+  <TabControl x:Name="Tabs" Margin="14,8,14,14">
+    <TabItem x:Name="TicketsTab" Header="{l:T admin_ticketsTab}">
+      <v:TicketsView x:Name="TicketsPanel" Margin="0,10,0,0" />
+    </TabItem>
+    <TabItem x:Name="NewsTab" Header="{l:T admin_newsTab}">
+      <v:NewsView x:Name="NewsPanel" Margin="0,10,0,0" />
+    </TabItem>
+    <TabItem x:Name="ReleaseTab" Header="{l:T admin_releaseTab}">
+        <DockPanel Margin="0,10,0,0">
+          <StackPanel DockPanel.Dock="Top" Spacing="10">
+            <TextBlock Text="{l:T admin_title}" Classes="header" />
+            <TextBlock Text="{l:T admin_hint}" Classes="muted" TextWrapping="Wrap" FontSize="12" />
+            <TextBlock x:Name="KeyWarning" Text="{l:T admin_noKey}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" IsVisible="False" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox x:Name="ExePath" IsReadOnly="True" Watermark="{l:T admin_exeWatermark}" />
+              <Button Grid.Column="1" Content="{l:T admin_pickExe}" Click="OnPick" />
+            </Grid>
+            <TextBlock x:Name="VersionInfo" Classes="muted" FontSize="12" />
+            <TextBlock Text="{l:T admin_notes}" FontWeight="SemiBold" />
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Bottom" Spacing="10" Margin="0,10,0,0">
+            <CheckBox x:Name="Mandatory" Content="{l:T admin_mandatory}" />
+            <TextBlock Text="{l:T admin_mandatoryHint}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+            <ProgressBar x:Name="Busy" IsIndeterminate="True" IsVisible="False" Height="4" />
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Content="{l:T admin_preview}" Click="OnPreview" />
+              <Button x:Name="PublishButton" Classes="accent" Content="{l:T admin_publish}" Click="OnPublish" />
+            </StackPanel>
+          </StackPanel>
+          <TextBox x:Name="Notes" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Watermark="{l:T admin_notesWatermark}" />
+        </DockPanel>
+    </TabItem>
+  </TabControl>
+</Window>

@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+             xmlns:ct="using:Tealauncher.Core.Content"
+             x:Class="Tealauncher.Views.ContentBrowserView"
+             x:DataType="vm:ContentBrowserViewModel">
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+      <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,10,0" IsVisible="{Binding ShowSourceTabs}">
+        <RadioButton GroupName="src" Content="Modrinth" IsChecked="{Binding IsModrinth}" />
+        <RadioButton GroupName="src" Content="CurseForge" IsChecked="{Binding IsCurseForge}" />
+      </StackPanel>
+      <TextBox Grid.Column="1" Text="{Binding Query}" Watermark="{l:T common_search}" />
+      <CheckBox Grid.Column="2" Margin="10,0,0,0" Content="{Binding CompatibleText}" IsChecked="{Binding OnlyCompatible}" IsVisible="{Binding ShowCompatibleToggle}" />
+    </Grid>
+
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+      <TextBlock Text="{Binding Status}" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <ProgressBar Grid.Column="1" Width="140" IsIndeterminate="True" IsVisible="{Binding IsInstalling}" VerticalAlignment="Center" />
+    </Grid>
+
+    <Panel>
+      <StackPanel IsVisible="{Binding SourceUnavailable}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" MaxWidth="460">
+        <TextBlock Text="{l:T cf_needKey}" TextWrapping="Wrap" TextAlignment="Center" />
+        <Button HorizontalAlignment="Center" Content="console.curseforge.com" Click="OnOpenCurseForgeConsole" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,10,300" IsVisible="{Binding !SourceUnavailable}">
+        <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
+          <Panel>
+            <ScrollViewer>
+              <StackPanel>
+                <ListBox ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedProject}" Background="Transparent">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProjectItemViewModel">
+                      <Grid ColumnDefinitions="44,*" Margin="0,2">
+                        <Border Width="40" Height="40" CornerRadius="6" Background="{DynamicResource PanelBrush}" ClipToBounds="True" VerticalAlignment="Top">
+                          <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="1">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <Border Background="{DynamicResource AccentBrush}" CornerRadius="3" Padding="5,0" IsVisible="{Binding IsInstalled}" VerticalAlignment="Center">
+                              <TextBlock Text="{l:T content_installedBadge}" FontSize="10" Foreground="White" />
+                            </Border>
+                          </StackPanel>
+                          <TextBlock Text="{Binding Meta}" Classes="muted" FontSize="11" />
+                          <TextBlock Text="{Binding Description}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" FontSize="12" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <Button HorizontalAlignment="Center" Margin="0,6,0,8" Content="{l:T content_loadMore}" Command="{Binding LoadMoreCommand}" IsVisible="{Binding CanLoadMore}" />
+              </StackPanel>
+            </ScrollViewer>
+            <ProgressBar IsIndeterminate="True" VerticalAlignment="Top" IsVisible="{Binding IsSearching}" />
+          </Panel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="list" Background="{DynamicResource PanelDarkBrush}" CornerRadius="4" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" Padding="12">
+          <Panel>
+            <TextBlock Text="{l:T content_selectHint}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasSelection}" />
+            <DockPanel IsVisible="{Binding HasSelection}">
+              <StackPanel DockPanel.Dock="Top" Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Width="56" Height="56" CornerRadius="8" Background="{DynamicResource PanelBrush}" ClipToBounds="True">
+                    <Image Source="{Binding SelectedProject.Icon}" Stretch="UniformToFill" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center" MaxWidth="200">
+                    <TextBlock Text="{Binding SelectedProject.Title}" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SelectedProject.Meta}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                  </StackPanel>
+                </StackPanel>
+                <Button Content="{l:T content_openPage}" Command="{Binding OpenPageCommand}" HorizontalAlignment="Left" />
+                <TextBlock Text="{l:T content_version}" Margin="0,6,0,0" />
+                <Panel>
+                  <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="ct:ContentFile">
+                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <ProgressBar IsIndeterminate="True" VerticalAlignment="Bottom" IsVisible="{Binding IsLoadingFiles}" />
+                </Panel>
+                <TextBlock Text="{Binding FilesMessage}" Classes="muted" TextWrapping="Wrap" />
+                <TextBlock Text="{l:T content_blockedShort}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" IsVisible="{Binding SelectedFileBlocked}" />
+                <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,6,0,0"
+                        Content="{Binding InstallButtonText}" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}" IsEnabled="{Binding !IsInstalling}" />
+              </StackPanel>
+              <ScrollViewer Margin="0,10,0,0">
+                <TextBlock Text="{Binding SelectedProject.Description}" TextWrapping="Wrap" />
+              </ScrollViewer>
+            </DockPanel>
+          </Panel>
+        </Border>
+      </Grid>
+    </Panel>
+  </DockPanel>
+</UserControl>

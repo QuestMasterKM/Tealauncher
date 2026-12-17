@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             xmlns:b="using:Tealauncher.Views.Blocks"
+             x:Class="Tealauncher.Views.Blocks.InstanceGridBlock"
+             x:DataType="vm:MainWindowViewModel">
+  <Panel c:InstancePanel.Enabled="True">
+    <ScrollViewer>
+      <StackPanel Margin="4">
+        <ItemsControl ItemsSource="{Binding Groups}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:InstanceGroupViewModel">
+              <Expander Classes="group" Classes.drop="{Binding IsDropTarget}" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
+                <Panel>
+                  <TextBlock Text="{l:T folder_dropHint}" Classes="muted" FontSize="12" Margin="8,10" IsVisible="{Binding IsEmpty}" />
+                  <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:InstanceViewModel">
+                        <Button Classes="tile" Classes.selected="{Binding IsSelected}" c:InstanceMenu.Enabled="True" ToolTip.Tip="{Binding VersionText}">
+                          <StackPanel Spacing="6">
+                            <Panel Width="48" Height="48" HorizontalAlignment="Center">
+                              <c:BlockIcon Badge="{Binding LoaderBadge}" Kind="{Binding IconKind}" ImagePath="{Binding IconImagePath}" />
+                              <Ellipse Width="12" Height="12" Fill="{DynamicResource SuccessBrush}" Stroke="#1F2023" StrokeThickness="2" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsRunning}" />
+                              <Ellipse Width="12" Height="12" Fill="{DynamicResource WarningBrush}" Stroke="#1F2023" StrokeThickness="2" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsPreparing}" />
+                            </Panel>
+                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" MaxHeight="34" TextTrimming="CharacterEllipsis" FontSize="12" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Panel>
+              </Expander>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <b:ArchiveSection />
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" IsVisible="{Binding !InstanceList.Count}">
+      <Button Classes="link" HorizontalAlignment="Center" Command="{Binding AddInstanceCommand}">
+        <TextBlock Text="{l:T main_emptyCreate}" Classes="muted" TextDecorations="Underline" />
+      </Button>
+      <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding AddInstanceCommand}" Content="{l:T main_addInstance}" />
+    </StackPanel>
+  </Panel>
+</UserControl>

@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.Blocks.ArchiveSection"
+             x:DataType="vm:MainWindowViewModel">
+  <Expander Classes="group" Classes.drop="{Binding IsArchiveDropTarget}" Header="{Binding ArchiveTitle}" IsExpanded="{Binding IsArchiveExpanded}" IsVisible="{Binding HasArchived}" c:InstancePanel.ArchiveTarget="True">
+    <ItemsControl ItemsSource="{Binding Archived}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ArchivedInstanceViewModel">
+          <Button Classes="tile archived" Command="{Binding RestoreCommand}" ToolTip.Tip="{Binding VersionText}">
+            <Button.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{l:T archive_restore}" Command="{Binding RestoreCommand}" />
+                <Separator />
+                <MenuItem Header="{l:T action_delete}" Command="{Binding DeleteCommand}" />
+              </ContextMenu>
+            </Button.ContextMenu>
+            <StackPanel Spacing="6">
+              <Panel Width="48" Height="48" HorizontalAlignment="Center" Opacity="0.55">
+                <c:BlockIcon Badge="{Binding LoaderBadge}" Kind="{Binding IconKind}" ImagePath="{Binding IconImagePath}" />
+              </Panel>
+              <TextBlock Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" MaxHeight="34" TextTrimming="CharacterEllipsis" FontSize="12" Classes="muted" />
+            </StackPanel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </Expander>
+</UserControl>

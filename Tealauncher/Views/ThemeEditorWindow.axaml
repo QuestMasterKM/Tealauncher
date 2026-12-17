@@ -1,0 +1,118 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:l="using:Tealauncher"
+        xmlns:c="using:Tealauncher.Controls"
+        x:Class="Tealauncher.Views.ThemeEditorWindow"
+        x:DataType="vm:ThemeEditorViewModel"
+        Title="{l:T editor_themeTitle}"
+        Width="1240" Height="760" MinWidth="980" MinHeight="560"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,220,16,Auto,*,Auto" Margin="0,0,0,10">
+      <TextBlock Text="{l:T editor_base}" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <ComboBox Grid.Column="1" ItemsSource="{Binding Bases}" SelectedItem="{Binding SelectedBase}" HorizontalAlignment="Stretch">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ThemeOption">
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBlock Grid.Column="3" Text="{l:T editor_name}" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <TextBox Grid.Column="4" Text="{Binding Name}" />
+      <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8" Margin="10,0,0,0">
+        <Button Classes="accent" Content="{l:T editor_save}" Command="{Binding SaveCommand}" />
+        <Button Content="{l:T editor_export}" Command="{Binding ExportCommand}" />
+        <Button Content="{l:T editor_import}" Command="{Binding ImportCommand}" />
+        <Button Content="{l:T common_close}" Click="OnClose" />
+      </StackPanel>
+    </Grid>
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0" TextWrapping="Wrap" />
+
+    <Grid ColumnDefinitions="420,12,*">
+      <ScrollViewer>
+        <StackPanel Spacing="10" Margin="0,0,14,0">
+          <Expander Header="{l:T editor_howTo}" HorizontalAlignment="Stretch">
+            <SelectableTextBlock Text="{Binding HelpText}" TextWrapping="Wrap" FontSize="12" />
+          </Expander>
+
+          <TextBlock Text="{l:T editor_general}" Classes="header" />
+          <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+            <TextBlock Text="{l:T editor_mode}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+              <RadioButton GroupName="mode" Content="{l:T editor_dark}" IsChecked="{Binding IsDark}" />
+              <RadioButton GroupName="mode" Content="{l:T editor_light}" IsChecked="{Binding IsLight}" />
+            </StackPanel>
+            <TextBlock Grid.Row="1" Text="{l:T editor_style}" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding StyleItems}" SelectedItem="{Binding SelectedStyle}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:OptionItem">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Grid.Row="2" Text="{l:T editor_texture}" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding TextureItems}" SelectedItem="{Binding SelectedTexture}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:OptionItem">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Grid.Row="3" Text="{l:T editor_corner}" VerticalAlignment="Center" />
+            <Slider Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="16" Value="{Binding CornerRadius}" TickFrequency="1" IsSnapToTickEnabled="True" />
+            <TextBlock Grid.Row="4" Text="{l:T editor_font}" VerticalAlignment="Center" />
+            <AutoCompleteBox Grid.Row="4" Grid.Column="1" Text="{Binding FontFamily}" ItemsSource="{Binding Fonts}" FilterMode="Contains" MinimumPrefixLength="0" />
+            <TextBlock Grid.Row="5" Text="{l:T editor_fontSize}" VerticalAlignment="Center" />
+            <Slider Grid.Row="5" Grid.Column="1" Minimum="10" Maximum="18" Value="{Binding FontSize}" TickFrequency="1" IsSnapToTickEnabled="True" />
+          </Grid>
+
+          <TextBlock Text="{l:T editor_backgroundImage}" Classes="header" />
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBox Text="{Binding BackgroundImage}" Watermark="{l:T editor_noImage}" />
+            <Button Grid.Column="1" Margin="6,0,0,0" Content="{l:T new_browse}" Command="{Binding BrowseImageCommand}" />
+            <Button Grid.Column="2" Margin="6,0,0,0" Content="✕" Command="{Binding ClearImageCommand}" />
+          </Grid>
+          <Grid ColumnDefinitions="150,*">
+            <TextBlock Text="{l:T editor_imageOpacity}" VerticalAlignment="Center" />
+            <Slider Grid.Column="1" Minimum="0.05" Maximum="1" Value="{Binding BackgroundOpacity}" />
+          </Grid>
+
+          <TextBlock Text="{l:T editor_colors}" Classes="header" />
+          <ItemsControl ItemsSource="{Binding ColorRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ColorRowViewModel">
+                <Grid ColumnDefinitions="150,Auto,*" Margin="0,3">
+                  <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  <ColorPicker Grid.Column="1" Color="{Binding Color}" Margin="0,0,8,0" />
+                  <TextBox Grid.Column="2" Text="{Binding Hex}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+
+      <DockPanel Grid.Column="2">
+        <TextBlock DockPanel.Dock="Top" Text="{l:T appearance_preview}" Classes="header" Margin="0,0,0,6" />
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+          <Button Content="{l:T editor_sampleButton}" />
+          <Button Classes="accent" Content="{l:T editor_sampleAccent}" />
+          <TextBox Text="{l:T editor_sampleText}" Width="160" />
+          <CheckBox Content="{l:T editor_sampleCheck}" IsChecked="True" />
+          <ComboBox SelectedIndex="0" Width="120">
+            <ComboBoxItem Content="1.21.1" />
+            <ComboBoxItem Content="26.3" />
+          </ComboBox>
+        </StackPanel>
+        <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" Padding="4">
+          <Viewbox Stretch="Uniform" VerticalAlignment="Top">
+            <Border Width="1040" Height="660" Background="{DynamicResource BackgroundBrush}" IsHitTestVisible="False" ClipToBounds="True">
+              <c:LayoutHost DataContext="{Binding Main}" />
+            </Border>
+          </Viewbox>
+        </Border>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

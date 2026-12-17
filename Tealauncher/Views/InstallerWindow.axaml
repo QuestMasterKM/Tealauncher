@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Tealauncher.Controls"
+        x:Class="Tealauncher.Views.InstallerWindow"
+        Title="Tealauncher"
+        Icon="avares://Tealauncher/Assets/icon.ico"
+        Width="620" Height="500" CanResize="False"
+        WindowStartupLocation="CenterScreen">
+  <Panel>
+    <Border>
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#1F2B25" Offset="0" />
+          <GradientStop Color="#15201B" Offset="0.55" />
+          <GradientStop Color="#0F1714" Offset="1" />
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+    <c:LeafCanvas />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,16,0" Spacing="4">
+      <Button x:Name="RuButton" Content="RU" Padding="10,4" CornerRadius="8" Background="#2A3A31" Foreground="#DDEBE2" Click="OnRu" />
+      <Button x:Name="EnButton" Content="EN" Padding="10,4" CornerRadius="8" Background="#2A3A31" Foreground="#DDEBE2" Click="OnEn" />
+    </StackPanel>
+
+    <StackPanel x:Name="SetupPage" Margin="34,28,34,24" Spacing="14">
+      <StackPanel Orientation="Horizontal" Spacing="14">
+        <Image Source="avares://Tealauncher/Assets/icon.png" Width="64" Height="64" />
+        <StackPanel VerticalAlignment="Center" Spacing="2">
+          <TextBlock x:Name="TitleText" FontSize="26" FontWeight="SemiBold" Foreground="#EAF5EE" />
+          <TextBlock x:Name="SubtitleText" Foreground="#9DB8A8" FontSize="13" TextWrapping="Wrap" MaxWidth="440" />
+        </StackPanel>
+      </StackPanel>
+
+      <Border Background="#B3141D18" CornerRadius="16" BorderBrush="#2E4337" BorderThickness="1" Padding="18,14">
+        <StackPanel Spacing="10">
+          <TextBlock x:Name="FolderLabel" Foreground="#DDEBE2" FontWeight="SemiBold" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox x:Name="FolderBox" Background="#0F1714" Foreground="#DDEBE2" BorderBrush="#2E4337" CornerRadius="8" />
+            <Button x:Name="BrowseButton" Grid.Column="1" CornerRadius="8" Background="#2A3A31" Foreground="#DDEBE2" Click="OnBrowse" />
+          </Grid>
+          <CheckBox x:Name="DesktopCheck" IsChecked="True" Foreground="#DDEBE2" />
+          <CheckBox x:Name="StartMenuCheck" IsChecked="True" Foreground="#DDEBE2" />
+          <CheckBox x:Name="LaunchCheck" IsChecked="True" Foreground="#DDEBE2" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="2">
+        <CheckBox x:Name="TermsCheck" Foreground="#DDEBE2" IsCheckedChanged="OnTermsChanged" />
+        <Button Padding="2,0" Background="Transparent" BorderThickness="0" Click="OnTerms" VerticalAlignment="Center">
+          <TextBlock x:Name="TermsLinkText" Foreground="#9DDCA6" TextDecorations="Underline" />
+        </Button>
+      </StackPanel>
+
+      <ProgressBar x:Name="Progress" Minimum="0" Maximum="1" Height="6" IsVisible="False" Foreground="#7BC47F" Background="#26382E" CornerRadius="3" />
+      <TextBlock x:Name="StatusText" Foreground="#E8B4A8" FontSize="12" TextWrapping="Wrap" IsVisible="False" />
+
+      <Grid ColumnDefinitions="*,Auto">
+        <Button x:Name="InstallButton" MinWidth="200" Height="44" CornerRadius="12" Background="#5FAF6A" Foreground="White" FontSize="15" FontWeight="SemiBold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsEnabled="False" Click="OnInstall">
+          <TextBlock x:Name="InstallText" />
+        </Button>
+        <Button x:Name="CancelButton" Grid.Column="1" MinWidth="120" Height="44" CornerRadius="12" Background="#2A3A31" Foreground="#DDEBE2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnCancel">
+          <TextBlock x:Name="CancelText" />
+        </Button>
+      </Grid>
+    </StackPanel>
+
+    <StackPanel x:Name="DonePage" IsVisible="False" Margin="34,60,34,24" Spacing="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Image Source="avares://Tealauncher/Assets/icon.png" Width="96" Height="96" />
+      <TextBlock x:Name="DoneTitle" FontSize="26" FontWeight="SemiBold" Foreground="#EAF5EE" HorizontalAlignment="Center" />
+      <TextBlock x:Name="DoneText" Foreground="#9DB8A8" FontSize="13" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="440" />
+      <Button x:Name="FinishButton" MinWidth="220" Height="44" CornerRadius="12" Background="#5FAF6A" Foreground="White" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnFinish">
+        <TextBlock x:Name="FinishText" />
+      </Button>
+    </StackPanel>
+  </Panel>
+</Window>

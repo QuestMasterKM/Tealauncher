@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Tealauncher"
+        xmlns:v="using:Tealauncher.Views"
+        x:Class="Tealauncher.Views.HelpWindow"
+        Title="{l:T about_title}"
+        Width="900" Height="720" MinWidth="640" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="20">
+    <StackPanel DockPanel.Dock="Top" Spacing="10">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Image Source="avares://Tealauncher/Assets/icon.png" Width="48" Height="48" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="Tealauncher" FontSize="22" FontWeight="SemiBold" />
+          <TextBlock x:Name="VersionText" Classes="muted" />
+        </StackPanel>
+      </StackPanel>
+      <TextBlock x:Name="AboutText" TextWrapping="Wrap" />
+      <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <Button Classes="accent" Content="{l:T about_discordButton}" Click="OnDiscord" />
+        <Button Content="{l:T terms_title}" Click="OnTerms" />
+        <Button Content="{l:T about_dataFolder}" Click="OnFolder" />
+        <Button Content="{l:T check_open}" Click="OnCheck" />
+      </WrapPanel>
+    </StackPanel>
+    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,12,0,0" MinWidth="110" HorizontalContentAlignment="Center" Content="{l:T common_close}" Click="OnClose" />
+    <TabControl x:Name="Tabs" Margin="0,8,0,0" Padding="0,10,0,0">
+      <TabItem x:Name="NewsTab" Header="{l:T help_newsTab}">
+        <v:NewsView x:Name="NewsPanel" />
+      </TabItem>
+      <TabItem x:Name="TicketsTab" Header="{l:T help_ticketsTab}">
+        <v:TicketsView x:Name="TicketsPanel" />
+      </TabItem>
+      <TabItem x:Name="VersionsTab" Header="{l:T help_versions}">
+        <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" CornerRadius="6">
+          <Panel>
+            <ScrollViewer>
+              <StackPanel x:Name="Versions" Spacing="2" Margin="6" />
+            </ScrollViewer>
+            <TextBlock x:Name="VersionsStatus" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="12" />
+          </Panel>
+        </Border>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

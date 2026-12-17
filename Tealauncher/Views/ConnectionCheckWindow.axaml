@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Tealauncher"
+        x:Class="Tealauncher.Views.ConnectionCheckWindow"
+        Title="{l:T check_title}"
+        Width="620" Height="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="18">
+    <TextBlock DockPanel.Dock="Top" Text="{l:T check_intro}" TextWrapping="Wrap" Margin="0,0,0,12" />
+    <StackPanel DockPanel.Dock="Bottom" Spacing="10" Margin="0,12,0,0">
+      <Border x:Name="VerdictBox" Classes="panel" Padding="12" IsVisible="False">
+        <StackPanel Spacing="8">
+          <TextBlock x:Name="VerdictText" TextWrapping="Wrap" FontWeight="SemiBold" />
+          <StackPanel x:Name="ZapretPanel" Spacing="6" IsVisible="False">
+            <TextBlock x:Name="ZapretText" TextWrapping="Wrap" FontSize="12" />
+            <Button x:Name="ZapretButton" Classes="accent" Click="OnZapret" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button x:Name="CopyButton" Content="{l:T check_copy}" Click="OnCopy" IsEnabled="False" />
+        <Button x:Name="AgainButton" Content="{l:T check_again}" Click="OnAgain" IsEnabled="False" />
+        <Button Content="{l:T common_close}" Click="OnClose" />
+      </StackPanel>
+    </StackPanel>
+    <Panel>
+      <ProgressBar x:Name="Busy" IsIndeterminate="True" VerticalAlignment="Top" Height="4" />
+      <ScrollViewer Margin="0,10,0,0">
+        <StackPanel x:Name="StepsPanel" Spacing="8" />
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</Window>
