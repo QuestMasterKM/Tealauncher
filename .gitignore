@@ -14,3 +14,4 @@ PROJECT_NOTES.md
 *.key
 *.pem
 .env
+!/README.md
