@@ -157,9 +157,15 @@ public static class BlockFactory
         return control;
     }
 
+    static readonly Lazy<Bitmap> AppIconImage = new(() =>
+    {
+        using var stream = AssetLoader.Open(new Uri("avares://Tealauncher/Assets/icon.png"));
+        return Bitmap.DecodeToWidth(stream, 102);
+    });
+
     static Control Title()
     {
-        var image = new Image { Width = 26, Height = 26, Source = new Bitmap(AssetLoader.Open(new Uri("avares://Tealauncher/Assets/icon.png"))) };
+        var image = new Image { Width = 26, Height = 26, Source = AppIconImage.Value };
         var text = new TextBlock { Text = "Tealauncher", FontSize = 16, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center };
         return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(6, 2, 14, 2), Children = { image, text } };
     }
@@ -216,7 +222,7 @@ public static class BlockFactory
             Width = 34,
             Height = 34,
             Margin = new Thickness(0, 0, 0, 10),
-            Source = new Bitmap(AssetLoader.Open(new Uri("avares://Tealauncher/Assets/icon.png")))
+            Source = AppIconImage.Value
         });
         foreach (var id in ButtonIds(block))
         {

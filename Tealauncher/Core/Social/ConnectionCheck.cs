@@ -70,7 +70,8 @@ public static class ConnectionCheck
         var internet = await InternetAsync(ct);
         Add(new CheckStep(Loc.T("check_internet"), internet ? CheckState.Ok : CheckState.Fail, internet ? Loc.T("check_internetOk") : Loc.T("check_internetFail")));
 
-        var uri = new Uri(SocialPin.Servers[0]);
+        await SocialApi.SelectServerAsync();
+        var uri = new Uri(SocialApi.ServerUrl);
         var host = uri.Host;
         var port = uri.Port;
 
@@ -305,7 +306,7 @@ public static class ConnectionCheck
         File.AppendAllText(file, prefix + ip + Environment.NewLine);
     }
 
-    public static string ServerIp => new Uri(SocialPin.Servers[0]).Host;
+    public static string ServerIp => new Uri(SocialApi.ServerUrl).Host;
 
     public static string Text(CheckReport report)
     {

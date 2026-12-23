@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
+using Tealauncher.Services;
 
 namespace Tealauncher.Controls;
 
@@ -25,7 +26,7 @@ public sealed class BlockIcon : Control
 
     public static readonly IReadOnlyList<string> Kinds = ["grass", "dirt", "stone", "cobblestone", "planks", "obsidian", "tnt", "chest", "diamond"];
 
-    static readonly Dictionary<string, (DateTime Stamp, Bitmap Bitmap)> ImageCache = [];
+    static readonly BoundedCache<string, (DateTime Stamp, Bitmap Bitmap)> ImageCache = new(128);
 
     static BlockIcon()
     {
@@ -48,12 +49,12 @@ public sealed class BlockIcon : Control
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
         var stamp = File.GetLastWriteTimeUtc(path);
-        if (ImageCache.TryGetValue(path, out var cached) && cached.Stamp == stamp) return cached.Bitmap;
+        if (ImageCache.TryGet(path, out var cached) && cached.Stamp == stamp) return cached.Bitmap;
         try
         {
             using var stream = File.OpenRead(path);
             var bitmap = Bitmap.DecodeToWidth(stream, 128);
-            ImageCache[path] = (stamp, bitmap);
+            ImageCache.Set(path, (stamp, bitmap));
             return bitmap;
         }
         catch (Exception)

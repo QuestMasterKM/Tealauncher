@@ -16,7 +16,7 @@ public sealed record LogLine(string Text, IBrush Brush);
 
 public partial class InstanceViewModel : ViewModelBase
 {
-    const int MaxLogLines = 15000;
+    const int MaxLogLines = 5000;
     static readonly IBrush NormalBrush = new ImmutableSolidColorBrush(Color.Parse("#D4D6DB"));
     static readonly IBrush ErrorBrush = new ImmutableSolidColorBrush(Color.Parse("#FF7B72"));
     static readonly IBrush WarnBrush = new ImmutableSolidColorBrush(Color.Parse("#E3C26B"));

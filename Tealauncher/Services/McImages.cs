@@ -10,19 +10,19 @@ public sealed record HeadImage(Bitmap Face, Bitmap? Hat);
 
 public static class McImages
 {
-    static readonly Dictionary<string, Task<HeadImage?>> Heads = new(StringComparer.OrdinalIgnoreCase);
-    static readonly Dictionary<string, Bitmap?> Items = [];
-    static readonly Dictionary<string, ZipArchive?> Jars = [];
+    static readonly BoundedCache<string, Task<HeadImage?>> Heads = new(64, StringComparer.OrdinalIgnoreCase);
+    static readonly BoundedCache<string, Bitmap?> Items = new(512);
+    static readonly BoundedCache<string, ZipArchive?> Jars = new(2, onEvict: zip => zip?.Dispose());
     static readonly object Gate = new();
 
     public static Task<HeadImage?> HeadAsync(string name)
     {
         lock (Gate)
         {
-            if (!Heads.TryGetValue(name, out var task))
+            if (!Heads.TryGet(name, out var task))
             {
                 task = LoadHeadAsync(name);
-                Heads[name] = task;
+                Heads.Set(name, task);
             }
             return task;
         }
@@ -34,7 +34,8 @@ public static class McImages
         if (png == null) return null;
         try
         {
-            var bitmap = new Bitmap(new MemoryStream(png));
+            using var stream = new MemoryStream(png);
+            using var bitmap = new Bitmap(stream);
             if (bitmap.PixelSize.Width < 64) return null;
             var scale = bitmap.PixelSize.Width / 64;
             var hatRect = new PixelRect(40 * scale, 8 * scale, 8 * scale, 8 * scale);
@@ -52,7 +53,7 @@ public static class McImages
         var key = minecraftVersion + "|" + id;
         lock (Gate)
         {
-            if (Items.TryGetValue(key, out var cached)) return cached;
+            if (Items.TryGet(key, out var cached)) return cached;
             Bitmap? result = null;
             try
             {
@@ -63,10 +64,10 @@ public static class McImages
                     var entry = jar?.GetEntry($"assets/minecraft/textures/{candidate}.png");
                     if (entry == null) continue;
                     using var s = entry.Open();
-                    var ms = new MemoryStream();
+                    using var ms = new MemoryStream();
                     s.CopyTo(ms);
                     ms.Position = 0;
-                    var bmp = new Bitmap(ms);
+                    using var bmp = new Bitmap(ms);
                     var side = Math.Min(bmp.PixelSize.Width, bmp.PixelSize.Height);
                     result = Scale(bmp, new PixelRect(0, 0, side, side), 32);
                     break;
@@ -76,14 +77,14 @@ public static class McImages
             {
                 result = null;
             }
-            Items[key] = result;
+            Items.Set(key, result);
             return result;
         }
     }
 
     static ZipArchive? Jar(string version)
     {
-        if (Jars.TryGetValue(version, out var zip)) return zip;
+        if (Jars.TryGet(version, out var zip)) return zip;
         var path = Path.Combine(AppPaths.Versions, version, version + ".jar");
         try
         {
@@ -93,7 +94,7 @@ public static class McImages
         {
             zip = null;
         }
-        Jars[version] = zip;
+        Jars.Set(version, zip);
         return zip;
     }
 

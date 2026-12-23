@@ -77,7 +77,7 @@ public static class SkinService
         return ok;
     }
 
-    public static bool SecureSkinsAvailable => string.Equals(SocialApi.LastHash, SocialPin.SkinsHash, StringComparison.OrdinalIgnoreCase);
+    public static bool SecureSkinsAvailable => SocialApi.LastHash is SocialPin.SkinsHash or SocialPin.RussianHash;
 
     public static string SecureYggdrasilUrl => SocialApi.ServerUrl.TrimEnd('/') + "/yggdrasil";
 
@@ -91,19 +91,22 @@ public static class SkinService
             var cacerts = Path.Combine(home, "lib", "security", "cacerts");
             if (!File.Exists(keytool) || !File.Exists(cacerts)) return null;
             var info = new FileInfo(cacerts);
-            var id = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(cacerts + "|" + info.Length + "|" + info.LastWriteTimeUtc.Ticks + "|" + SocialPin.SkinsHash)))[..16];
+            var id = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(cacerts + "|" + info.Length + "|" + info.LastWriteTimeUtc.Ticks + "|" + SocialPin.SkinsHash + SocialPin.RussianHash)))[..16];
             var dir = Path.Combine(AppPaths.Cache, "truststores");
             var store = Path.Combine(dir, id + ".p12");
             if (File.Exists(store)) return store;
             Directory.CreateDirectory(dir);
             var tmpStore = store + ".tmp";
             var cer = Path.Combine(dir, id + ".cer");
-            File.WriteAllBytes(cer, Convert.FromBase64String(SocialPin.SkinsCertDer));
             if (File.Exists(tmpStore)) File.Delete(tmpStore);
             try
             {
                 if (!Keytool(keytool, ["-importkeystore", "-noprompt", "-srckeystore", cacerts, "-srcstorepass", "changeit", "-destkeystore", tmpStore, "-deststoretype", "PKCS12", "-deststorepass", "changeit"])) return null;
-                if (!Keytool(keytool, ["-importcert", "-noprompt", "-alias", "tealauncher", "-file", cer, "-keystore", tmpStore, "-storetype", "PKCS12", "-storepass", "changeit"])) return null;
+                foreach (var (alias, der) in new[] { ("tealauncher", SocialPin.SkinsCertDer), ("tealauncher-ru", SocialPin.RussianCertDer) })
+                {
+                    File.WriteAllBytes(cer, Convert.FromBase64String(der));
+                    if (!Keytool(keytool, ["-importcert", "-noprompt", "-alias", alias, "-file", cer, "-keystore", tmpStore, "-storetype", "PKCS12", "-storepass", "changeit"])) return null;
+                }
                 File.Move(tmpStore, store, true);
                 return store;
             }

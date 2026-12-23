@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
 using Tealauncher.Appearance;
+using Tealauncher.Services;
 
 namespace Tealauncher.Controls;
 
@@ -34,7 +35,7 @@ public sealed class AppIcon : Control
     public static readonly StyledProperty<IBrush?> ForegroundProperty =
         AvaloniaProperty.Register<AppIcon, IBrush?>(nameof(Foreground));
 
-    static readonly Dictionary<string, RenderTargetBitmap> PixelCache = [];
+    static readonly BoundedCache<string, RenderTargetBitmap> PixelCache = new(128);
 
     static AppIcon()
     {
@@ -102,7 +103,7 @@ public sealed class AppIcon : Control
     static RenderTargetBitmap Pixelate(string kind, Geometry geometry, Color color, int res, bool shadow)
     {
         var key = $"{kind}:{res}:{color}:{shadow}";
-        if (PixelCache.TryGetValue(key, out var cached)) return cached;
+        if (PixelCache.TryGet(key, out var cached)) return cached;
         var bitmap = new RenderTargetBitmap(new PixelSize(res, res));
         using (var ctx = bitmap.CreateDrawingContext())
         {
@@ -115,7 +116,7 @@ public sealed class AppIcon : Control
             using (ctx.PushTransform(Matrix.CreateScale(s, s)))
                 ctx.DrawGeometry(new ImmutableSolidColorBrush(color), null, geometry);
         }
-        PixelCache[key] = bitmap;
+        PixelCache.Set(key, bitmap);
         return bitmap;
     }
 

@@ -3,7 +3,6 @@ using System.Net.Http.Headers;
 using System.Net.Security;
 using System.Net.WebSockets;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using System.Text.Json.Nodes;
 
 namespace Tealauncher.Core.Social;
@@ -100,15 +99,38 @@ public static class SocialApi
     static async Task<JsonArray> SendListAsync(HttpMethod method, string path, string? token, CancellationToken ct) =>
         await SendNodeAsync(method, path, token, null, ct) as JsonArray ?? [];
 
-    static async Task<JsonNode?> SendNodeAsync(HttpMethod method, string path, string? token, JsonObject? body, CancellationToken ct)
+    static async Task<HttpResponseMessage> SendOnceAsync(HttpMethod method, string path, string? token, TrackedContent? content, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(method, ServerUrl.TrimEnd('/') + path);
         if (token != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        if (body != null) request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+        request.Content = content;
+        return await Http.SendAsync(request, ct);
+    }
+
+    static async Task<HttpResponseMessage> SendWithFallbackAsync(HttpMethod method, string path, string? token, JsonObject? body, CancellationToken ct)
+    {
+        var used = _active;
+        var json = body?.ToJsonString();
+        var content = json == null ? null : new TrackedContent(json);
+        try
+        {
+            return await SendOnceAsync(method, path, token, content, ct);
+        }
+        catch (Exception e) when (e is HttpRequestException || (e is TaskCanceledException && !ct.IsCancellationRequested))
+        {
+            await SelectServerAsync();
+            var notSent = content is { Started: false } || e is HttpRequestException { HttpRequestError: HttpRequestError.ConnectionError or HttpRequestError.SecureConnectionError };
+            if (_active == used || (method != HttpMethod.Get && !notSent)) throw;
+            return await SendOnceAsync(method, path, token, json == null ? null : new TrackedContent(json), ct);
+        }
+    }
+
+    static async Task<JsonNode?> SendNodeAsync(HttpMethod method, string path, string? token, JsonObject? body, CancellationToken ct)
+    {
         HttpResponseMessage response;
         try
         {
-            response = await Http.SendAsync(request, ct);
+            response = await SendWithFallbackAsync(method, path, token, body, ct);
         }
         catch (HttpRequestException)
         {

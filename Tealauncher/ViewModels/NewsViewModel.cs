@@ -43,7 +43,7 @@ public partial class NewsItemViewModel : ObservableObject
         try
         {
             using var ms = new MemoryStream(bytes);
-            Image = new Bitmap(ms);
+            Image = BitmapLoader.Limited(ms, 960);
         }
         catch (Exception)
         {

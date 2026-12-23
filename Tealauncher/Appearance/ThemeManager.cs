@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Tealauncher.Core;
+using Tealauncher.Services;
 
 namespace Tealauncher.Appearance;
 
@@ -166,7 +167,8 @@ public static class ThemeManager
         if (string.IsNullOrEmpty(theme.BackgroundImage) || !File.Exists(theme.BackgroundImage)) return Brushes.Transparent;
         try
         {
-            return new ImageBrush(new Bitmap(theme.BackgroundImage))
+            using var stream = File.OpenRead(theme.BackgroundImage);
+            return new ImageBrush(BitmapLoader.Limited(stream, 2560))
             {
                 Stretch = Stretch.UniformToFill,
                 Opacity = Math.Clamp(theme.BackgroundImageOpacity, 0.05, 1)

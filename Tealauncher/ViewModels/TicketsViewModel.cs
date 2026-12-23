@@ -246,7 +246,7 @@ public partial class TicketsViewModel : ObservableObject
             try
             {
                 using var ms = new MemoryStream(bytes);
-                message.Images.Add(new Bitmap(ms));
+                message.Images.Add(BitmapLoader.Limited(ms, 1280));
             }
             catch (Exception)
             {
