@@ -52,6 +52,17 @@ public static class BuiltInThemes
     [
         new()
         {
+            Id = "main", Name = "theme_main", BuiltIn = true,
+            Colors = new ThemeColors
+            {
+                Background = "#242226", Panel = "#2E2B31", PanelDark = "#1C1A1E", Border = "#454049",
+                Text = "#ECE9EE", MutedText = "#AAA4B0", Accent = "#8B45CF", AccentText = "#FFFFFF",
+                Button = "#3B3740", ButtonHover = "#48434E", ButtonText = "#ECE9EE", Input = "#1C1A1E",
+                Selected = "#46325C", Danger = "#FF8A80", Success = "#6CC46C", Warning = "#E3B75B"
+            }
+        },
+        new()
+        {
             Id = "dark", Name = "theme_dark", BuiltIn = true
         },
         new()

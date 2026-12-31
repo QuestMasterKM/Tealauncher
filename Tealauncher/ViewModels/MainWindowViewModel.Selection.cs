@@ -39,6 +39,18 @@ public partial class InstanceGroupViewModel
     [ObservableProperty] private bool _isDropTarget;
     public bool IsEmpty => Items.Count == 0;
     public bool IsFolder => !string.IsNullOrEmpty(Key);
+
+    [ObservableProperty] private bool _hasMatches = true;
+    public bool ShowHeader { get; init; } = true;
+
+    public bool IsOpen
+    {
+        get => !ShowHeader || IsExpanded;
+        set
+        {
+            if (ShowHeader) IsExpanded = value;
+        }
+    }
 }
 
 public partial class MainWindowViewModel
@@ -53,6 +65,19 @@ public partial class MainWindowViewModel
 
     [ObservableProperty] private bool _isArchiveExpanded;
     [ObservableProperty] private bool _isArchiveDropTarget;
+    [ObservableProperty] private string _packSearch = "";
+    [ObservableProperty] private bool _nothingFound;
+
+    partial void OnPackSearchChanged(string value) => ApplyPackSearch();
+
+    void ApplyPackSearch()
+    {
+        var text = PackSearch?.Trim() ?? "";
+        foreach (var i in _instances)
+            i.IsMatch = text.Length == 0 || i.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase) || i.ShortVersion.Contains(text, StringComparison.CurrentCultureIgnoreCase);
+        foreach (var g in Groups) g.HasMatches = text.Length == 0 || g.Items.Any(i => i.IsMatch);
+        NothingFound = text.Length > 0 && _instances.Count > 0 && !_instances.Any(i => i.IsMatch);
+    }
 
     public List<InstanceViewModel> SelectedItems => _instances.Where(i => i.IsSelected).ToList();
     public int SelectedCount => _instances.Count(i => i.IsSelected);

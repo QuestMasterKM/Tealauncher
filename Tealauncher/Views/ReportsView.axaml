@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:v="using:Tealauncher.Views"
+             xmlns:l="using:Tealauncher"
+             x:Class="Tealauncher.Views.ReportsView"
+             x:DataType="vm:ReportsViewModel">
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+      <TextBlock Text="{l:T reports_hint}" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Margin="10,0,0,0" Content="{l:T feed_refresh}" Command="{Binding RefreshCommand}" />
+    </Grid>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <Panel>
+      <TextBlock Text="{l:T reports_empty}" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsEmpty}" />
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Items}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ReportViewModel">
+              <Border Classes="panel" Padding="14" Margin="0,0,12,10">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="{Binding Header}" Classes="caption" />
+                  <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding HasText}" />
+                  <ContentControl Content="{Binding Picture}" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <ContentControl Content="{Binding Pack}" HorizontalContentAlignment="Stretch" IsVisible="{Binding Pack, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <Border Classes="quote">
+                    <ItemsControl ItemsSource="{Binding Reasons}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Text="{Binding}" Classes="muted" TextWrapping="Wrap" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Border>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Classes="accent" Content="{l:T reports_delete}" Command="{Binding DeleteCommand}" />
+                    <Button Content="{l:T reports_keep}" Command="{Binding DismissCommand}" />
+                    <Button Content="{l:T reports_mute}" Command="{Binding Penalty.OpenCommand}" CommandParameter="mute" />
+                    <Button Content="{l:T reports_ban}" Command="{Binding Penalty.OpenCommand}" CommandParameter="ban" />
+                  </StackPanel>
+                  <v:PenaltyForm DataContext="{Binding Penalty}" IsVisible="{Binding IsShown}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

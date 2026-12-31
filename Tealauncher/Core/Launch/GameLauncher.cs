@@ -17,8 +17,8 @@ public sealed class GameSession
     public event Action<int?>? LanChanged;
     public int? LanPort { get; private set; }
 
-    static readonly System.Text.RegularExpressions.Regex LanOpened = new(@"Started (?:serving )?on (\d{2,5})\b");
-    static readonly System.Text.RegularExpressions.Regex ServerStopped = new(@"Stopping server|Stopping singleplayer server|Saving and pausing game");
+    static readonly System.Text.RegularExpressions.Regex LanOpened = new(@"(?:Started (?:serving )?on|Published LAN server on port) (\d{2,5})\b");
+    static readonly System.Text.RegularExpressions.Regex ServerStopped = new(@"Stopping server|Stopping singleplayer server|Unpublishing integrated server|Saving and pausing game");
 
     static readonly System.Text.RegularExpressions.Regex Joined = new(@"\[CHAT\] ([A-Za-z0-9_]{3,16}) (?:joined the game|присоедин)");
 
@@ -26,6 +26,7 @@ public sealed class GameSession
     {
         var joined = Joined.Match(line);
         if (joined.Success) _ = Social.SkinService.ReportNamesAsync([joined.Groups[1].Value]);
+        if (line.Contains("[CHAT]")) return;
         var m = LanOpened.Match(line);
         if (m.Success && int.TryParse(m.Groups[1].Value, out var port))
         {

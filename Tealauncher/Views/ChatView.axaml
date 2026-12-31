@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:v="using:Tealauncher.Views"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.ChatView"
+             x:DataType="vm:CommunityViewModel"
+             x:Name="Root">
+  <Panel>
+    <TextBlock Text="{l:T friends_pickChat}" Classes="muted" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Social.HasSelectedFriend}" />
+    <DockPanel IsVisible="{Binding Social.HasSelectedFriend}">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+        <Button Classes="player" Command="{Binding OpenPlayerCommand}" CommandParameter="{Binding Social.SelectedFriend.Username}">
+          <Grid ColumnDefinitions="Auto,*">
+            <c:PlayerFace Username="{Binding Social.SelectedFriend.Username}" Width="36" Height="36" />
+            <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Social.SelectedFriend.Username}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Social.SelectedFriend.StatusText}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Grid>
+        </Button>
+        <Button Grid.Column="1" Classes="accent" VerticalAlignment="Center" Content="{l:T friends_join}" Command="{Binding Social.SelectedFriend.JoinCommand}" IsVisible="{Binding Social.SelectedFriend.CanJoin, FallbackValue=False}" />
+      </Grid>
+      <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,10,0,0">
+        <Border Classes="quote" IsVisible="{Binding Social.HasReplyTo}">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding Social.ReplyTo.From}" FontWeight="SemiBold" FontSize="12" />
+              <TextBlock Text="{Binding Social.ReplyTo.Preview}" Classes="muted" FontSize="12" MaxLines="1" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="link" VerticalAlignment="Center" Content="{l:T community_cancel}" Command="{Binding Social.CancelReplyCommand}" />
+          </Grid>
+        </Border>
+        <v:AttachPreview DataContext="{Binding Social.Attachments}" />
+        <TextBlock Text="{Binding Social.ChatError}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" IsVisible="{Binding Social.ChatError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" IsEnabled="{Binding !Social.Attachments.Busy}">
+          <v:AttachButtons DataContext="{Binding Social.Attachments}" />
+          <TextBox x:Name="Input" Grid.Column="1" Text="{Binding Social.ChatText}" Watermark="{l:T chat_watermark}" KeyDown="OnKey" MaxLength="2000" />
+          <Button Grid.Column="2" Classes="accent" Content="{l:T friends_send}" Command="{Binding Social.SendChatCommand}" />
+        </Grid>
+      </StackPanel>
+      <ScrollViewer x:Name="Scroll" ScrollChanged="OnScrollChanged">
+        <ItemsControl ItemsSource="{Binding Social.Messages}" Margin="0,0,12,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ChatLineViewModel">
+              <StackPanel Classes="line" Background="Transparent">
+                <TextBlock Text="{Binding DayText}" Classes="muted" FontSize="12" HorizontalAlignment="Center" Margin="0,12,0,8" IsVisible="{Binding HasDay}" />
+                <DockPanel HorizontalAlignment="{Binding Alignment}" Margin="0,3">
+                  <Button DockPanel.Dock="{Binding ReplySide}" Classes="link reply" VerticalAlignment="Center" Margin="8,0" Content="{l:T chat_reply}" Click="OnReply"
+                          Command="{Binding #Root.((vm:CommunityViewModel)DataContext).Social.ReplyCommand}" CommandParameter="{Binding}" />
+                  <Border Classes="bubble" Classes.mine="{Binding IsMine}" MaxWidth="460">
+                    <StackPanel Spacing="6">
+                      <Border Classes="quote" IsVisible="{Binding HasReply}">
+                        <StackPanel>
+                          <TextBlock Text="{Binding ReplyFrom}" FontWeight="SemiBold" FontSize="12" />
+                          <TextBlock Text="{Binding ReplyText}" FontSize="12" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </Border>
+                      <ContentControl Content="{Binding Picture}" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding HasText}" />
+                      <ContentControl Content="{Binding Pack}" IsVisible="{Binding Pack, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <TextBlock Text="{Binding TimeText}" ToolTip.Tip="{Binding FullTimeText}" FontSize="11" Classes="muted" HorizontalAlignment="Right" />
+                    </StackPanel>
+                  </Border>
+                </DockPanel>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Panel>
+</UserControl>

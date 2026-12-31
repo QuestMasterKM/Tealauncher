@@ -122,7 +122,7 @@ public partial class SocialViewModel
                 ["type"] = "chatMessage",
                 ["with"] = with,
                 ["from"] = line.From,
-                ["text"] = line.Text,
+                ["text"] = line.Preview,
                 ["time"] = line.Time.ToUnixTimeSeconds(),
                 ["mine"] = line.IsMine
             });
@@ -160,7 +160,7 @@ public partial class SocialViewModel
                 }
                 var messages = new JsonArray();
                 foreach (var line in Chat(name).TakeLast(100))
-                    messages.Add(new JsonObject { ["from"] = line.From, ["text"] = line.Text, ["time"] = line.Time.ToUnixTimeSeconds(), ["mine"] = line.IsMine });
+                    messages.Add(new JsonObject { ["from"] = line.From, ["text"] = line.Preview, ["time"] = line.Time.ToUnixTimeSeconds(), ["mine"] = line.IsMine });
                 await bridge.SendAsync(new JsonObject { ["type"] = "chatHistory", ["with"] = name, ["messages"] = messages });
                 break;
             case "chatSend":

@@ -40,6 +40,7 @@ public partial class InstanceViewModel : ViewModelBase
     public CancellationTokenSource? PrepareCts { get; set; }
 
     [ObservableProperty] private bool _isSelected;
+    [ObservableProperty] private bool _isMatch = true;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBusy), nameof(CanLaunch))]
@@ -85,6 +86,39 @@ public partial class InstanceViewModel : ViewModelBase
         }
     }
 
+    public long IconStamp => File.Exists(Instance.IconPath) ? File.GetLastWriteTimeUtc(Instance.IconPath).Ticks : 0;
+
+    public string ShortVersion => Config.Loader == LoaderType.Vanilla
+        ? Config.MinecraftVersion
+        : $"{Config.MinecraftVersion} {LoaderNames.Display(Config.Loader)}";
+
+    public string ContentText => ModCount is > 0 and var count ? Loc.T("packs_mods", ShortVersion, count) : ShortVersion;
+
+    int ModCount
+    {
+        get
+        {
+            var dir = Path.Combine(Instance.GameDir, "mods");
+            return Directory.Exists(dir) ? Directory.EnumerateFiles(dir, "*.jar").Count() : 0;
+        }
+    }
+
+    public string PlayedText
+    {
+        get
+        {
+            if (Config.LastPlayed is not { } last) return Loc.T("packs_neverPlayed");
+            var days = (DateTime.Today - last.LocalDateTime.Date).Days;
+            var when = days switch
+            {
+                <= 0 => Loc.T("packs_today"),
+                1 => Loc.T("packs_yesterday"),
+                _ => last.LocalDateTime.ToString("dd.MM.yyyy")
+            };
+            return Loc.T("packs_played", TimeText.Short(Config.TotalPlaySeconds), when);
+        }
+    }
+
     public void Refresh()
     {
         OnPropertyChanged(nameof(Name));
@@ -94,6 +128,10 @@ public partial class InstanceViewModel : ViewModelBase
         OnPropertyChanged(nameof(LoaderBadge));
         OnPropertyChanged(nameof(IconKind));
         OnPropertyChanged(nameof(IconImagePath));
+        OnPropertyChanged(nameof(IconStamp));
+        OnPropertyChanged(nameof(ShortVersion));
+        OnPropertyChanged(nameof(ContentText));
+        OnPropertyChanged(nameof(PlayedText));
     }
 
     [RelayCommand] private void Select() => _main.Select(this);
@@ -132,6 +170,7 @@ public partial class InstanceViewModel : ViewModelBase
     void OnExited(GameSession session, int code)
     {
         var seconds = (long)(DateTimeOffset.Now - session.Started).TotalSeconds;
+        PlayLog.Add(_main.Instances.Select(i => i.Config).ToList(), seconds);
         Config.LastPlayed = session.Started;
         Config.LastSessionSeconds = seconds;
         Config.TotalPlaySeconds += seconds;

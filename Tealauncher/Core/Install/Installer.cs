@@ -48,7 +48,19 @@ public static class Installer
         return false;
     }
 
-    public static async Task<string> InstallAsync(string dir, bool desktop, bool startMenu, IProgress<double> progress)
+    public static async Task<bool> CloseRunningAsync(string dir)
+    {
+        if (!IsRunningFrom(dir)) return true;
+        await Task.Run(() => SingleInstance.TrySend(SingleInstance.Exit));
+        for (var i = 0; i < 40; i++)
+        {
+            await Task.Delay(250);
+            if (!IsRunningFrom(dir)) return true;
+        }
+        return false;
+    }
+
+    public static async Task<string> InstallAsync(string dir, bool desktop, bool startMenu, bool autostart, IProgress<double> progress)
     {
         var source = Environment.ProcessPath ?? throw new InvalidOperationException("No process path");
         dir = Path.GetFullPath(dir);
@@ -73,6 +85,8 @@ public static class Installer
         else if (File.Exists(DesktopLink)) File.Delete(DesktopLink);
         if (startMenu) CreateLink(StartMenuLink, target);
         else if (File.Exists(StartMenuLink)) File.Delete(StartMenuLink);
+        if (autostart) Autostart.Enable(target);
+        else Autostart.Disable();
         using (var key = Registry.CurrentUser.CreateSubKey(UninstallKey))
         {
             key.SetValue("DisplayName", "Tealauncher");
@@ -165,6 +179,7 @@ public static class Installer
             {
             }
         }
+        Autostart.Disable();
         Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false);
         if (removeData && Directory.Exists(AppPaths.Root) && !AppPaths.Root.StartsWith(dir, StringComparison.OrdinalIgnoreCase))
         {
@@ -178,7 +193,7 @@ public static class Installer
         }
         if (dir.Length > 3 && File.Exists(Path.Combine(dir, ExeName)) && Path.GetFileName(dir).Equals("Tealauncher", StringComparison.OrdinalIgnoreCase))
         {
-            Process.Start(new ProcessStartInfo("cmd.exe", $"/c timeout /t 3 /nobreak >nul & rmdir /s /q \"{dir}\"") { UseShellExecute = false, CreateNoWindow = true });
+            Process.Start(new ProcessStartInfo("cmd.exe", $"/c for /l %i in (1,1,200) do (ping -n 4 127.0.0.1 >nul & rmdir /s /q \"{dir}\" & if not exist \"{dir}\" exit)") { UseShellExecute = false, CreateNoWindow = true });
         }
     }
 }

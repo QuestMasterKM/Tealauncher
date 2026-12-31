@@ -59,6 +59,7 @@ public static class InstanceMenu
         var single = menu.Items.Cast<Control>().ToList();
         menu.Opening += (_, _) =>
         {
+            InstancePanel.TrackMenu(menu);
             var vm = menu.PlacementTarget?.DataContext as InstanceViewModel ?? (menu.Parent as Control)?.DataContext as InstanceViewModel;
             var many = vm != null && vm.IsSelected && vm.Main.SelectedCount > 1;
             menu.Items.Clear();

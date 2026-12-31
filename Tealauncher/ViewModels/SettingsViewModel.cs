@@ -27,6 +27,8 @@ public partial class SettingsViewModel : ViewModelBase
         _proxyGame = s.ProxyGame;
         _overlayWindows = s.OverlayWindows;
         _notificationSound = s.NotificationSound;
+        _closeToTray = s.CloseToTray;
+        _autostart = OperatingSystem.IsWindows() && Core.Install.Autostart.IsEnabled;
     }
 
     public IReadOnlyList<LanguageOption> Languages { get; }
@@ -50,6 +52,10 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _proxyGame;
     [ObservableProperty] private bool _overlayWindows;
     [ObservableProperty] private bool _notificationSound;
+    [ObservableProperty] private bool _closeToTray;
+    [ObservableProperty] private bool _autostart;
+
+    public bool HasTray => OperatingSystem.IsWindows();
 
     public bool ProxyInvalid => !AppProxy.IsValid(Proxy);
 
@@ -70,7 +76,14 @@ public partial class SettingsViewModel : ViewModelBase
         s.ProxyGame = ProxyGame;
         s.OverlayWindows = OverlayWindows;
         s.NotificationSound = NotificationSound;
+        s.CloseToTray = CloseToTray;
         LauncherSettings.Save();
+        if (OperatingSystem.IsWindows() && Autostart != Core.Install.Autostart.IsEnabled)
+        {
+            if (Autostart) Core.Install.Autostart.Enable();
+            else Core.Install.Autostart.Disable();
+        }
+        App.RefreshTray();
         if (Loc.Instance.Language != s.Language) Loc.Instance.SetLanguage(s.Language);
         if (App.MainWindow?.DataContext is MainWindowViewModel main) main.Presence.Refresh();
     }

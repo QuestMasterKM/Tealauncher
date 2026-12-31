@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.AttachPreview"
+             x:DataType="vm:AttachmentsViewModel">
+  <StackPanel Spacing="6">
+    <Border Background="{DynamicResource PanelDarkBrush}" CornerRadius="4" Padding="8" HorizontalAlignment="Left" IsVisible="{Binding HasPicture}">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Image Source="{Binding Picture}" MaxWidth="160" MaxHeight="90" Stretch="Uniform" />
+        <Button VerticalAlignment="Center" ToolTip.Tip="{l:T share_remove}" Command="{Binding RemovePictureCommand}" IsEnabled="{Binding !Busy}">
+          <c:AppIcon Kind="Delete" />
+        </Button>
+      </StackPanel>
+    </Border>
+    <Border Background="{DynamicResource PanelDarkBrush}" CornerRadius="4" Padding="8" HorizontalAlignment="Left" IsVisible="{Binding HasPack}">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <c:PackPicture Kind="{Binding Pack.IconKind}" ImagePath="{Binding Pack.IconImagePath}" Stamp="{Binding Pack.IconStamp}" Width="38" Height="38" Radius="4" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Pack.Name}" MaxWidth="260" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding Pack.ShortVersion}" Classes="muted" FontSize="12" />
+        </StackPanel>
+        <Button VerticalAlignment="Center" ToolTip.Tip="{l:T share_remove}" Command="{Binding RemovePackCommand}" IsEnabled="{Binding !Busy}">
+          <c:AppIcon Kind="Delete" />
+        </Button>
+      </StackPanel>
+    </Border>
+    <StackPanel Spacing="4" IsVisible="{Binding Busy}">
+      <TextBlock Text="{l:T share_sending}" Classes="muted" FontSize="12" />
+      <ProgressBar IsIndeterminate="True" Height="4" />
+    </StackPanel>
+    <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+  </StackPanel>
+</UserControl>

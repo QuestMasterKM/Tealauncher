@@ -66,19 +66,28 @@ public sealed class LayoutHost : ContentControl
             DockPanel.SetDock(bottom, Dock.Bottom);
             root.Children.Add(bottom);
         }
+        var body = new DockPanel();
         var left = BuildColumn(layout.Zone("left"), vm, layout.LeftWidth, new Thickness(0, 0, 1, 0));
         if (left != null)
         {
             DockPanel.SetDock(left, Dock.Left);
-            root.Children.Add(left);
+            body.Children.Add(left);
         }
         var right = BuildColumn(layout.Zone("right"), vm, layout.RightWidth, new Thickness(1, 0, 0, 0));
         if (right != null)
         {
             DockPanel.SetDock(right, Dock.Right);
-            root.Children.Add(right);
+            body.Children.Add(right);
         }
-        root.Children.Add(BuildStack(layout.Zone("center"), vm));
+        body.Children.Add(BuildStack(layout.Zone("center"), vm));
+        if (layout.Zone("top").Any(b => b.Type == "menu"))
+        {
+            var community = new Views.CommunityView { DataContext = vm.Community };
+            community.Bind(IsVisibleProperty, new Binding(nameof(MainWindowViewModel.CommunityOpen)) { Source = vm });
+            body.Bind(IsVisibleProperty, new Binding("!" + nameof(MainWindowViewModel.CommunityOpen)) { Source = vm });
+            root.Children.Add(new Panel { Children = { body, community } });
+        }
+        else root.Children.Add(body);
 
         var background = new Border();
         background.Bind(Border.BackgroundProperty, background.GetResourceObservable("BackgroundImageBrush"));
@@ -100,6 +109,7 @@ public sealed class LayoutHost : ContentControl
         }
         var border = new Border { Child = grid };
         border.Classes.Add(cssClass);
+        if (blocks.Any(b => b.Type == "menu")) border.Classes.Add("flush");
         return border;
     }
 
@@ -136,6 +146,9 @@ public static class BlockFactory
     {
         Control control = block.Type switch
         {
+            "menu" => new MenuBlock(),
+            "packs" => new PacksBlock(),
+            "packPanel" => new PackPanelBlock(),
             "title" => Title(),
             "toolbar" => Buttons(block, vm, orientation == Orientation.Horizontal ? Orientation.Horizontal : Orientation.Vertical, false),
             "actions" => Buttons(block, vm, orientation == Orientation.Horizontal ? Orientation.Horizontal : Orientation.Vertical, false),
@@ -157,7 +170,7 @@ public static class BlockFactory
         return control;
     }
 
-    static readonly Lazy<Bitmap> AppIconImage = new(() =>
+    public static readonly Lazy<Bitmap> AppIconImage = new(() =>
     {
         using var stream = AssetLoader.Open(new Uri("avares://Tealauncher/Assets/icon.png"));
         return Bitmap.DecodeToWidth(stream, 102);
@@ -244,7 +257,7 @@ public static class BlockFactory
         return panel;
     }
 
-    static Control Bell(AppIcon icon)
+    public static Control Bell(AppIcon icon)
     {
         var center = Services.NotificationCenter.Instance;
         var text = new TextBlock { FontSize = 9, FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -266,7 +279,7 @@ public static class BlockFactory
         return new Panel { Children = { icon, badge } };
     }
 
-    static FlyoutBase NotificationsFlyout()
+    public static FlyoutBase NotificationsFlyout()
     {
         var view = new Views.NotificationsView();
         var flyout = new Flyout { Content = view, Placement = PlacementMode.BottomEdgeAlignedRight };
@@ -276,7 +289,7 @@ public static class BlockFactory
         return flyout;
     }
 
-    static FlyoutBase FoldersMenu(MainWindowViewModel vm)
+    public static FlyoutBase FoldersMenu(MainWindowViewModel vm)
     {
         MenuItem Item(string key, System.Windows.Input.ICommand command)
         {

@@ -21,7 +21,7 @@ public sealed class InstanceConfig
     public string? JvmArgs { get; set; }
     public int? WindowWidth { get; set; }
     public int? WindowHeight { get; set; }
-    public string Icon { get; set; } = "grass";
+    public string Icon { get; set; } = "dirt";
     public string? ImportedFrom { get; set; }
     public string? SyncedFrom { get; set; }
     public bool TealModEnabled { get; set; } = true;

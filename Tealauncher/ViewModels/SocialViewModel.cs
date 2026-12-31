@@ -12,7 +12,7 @@ using Tealauncher.Services;
 
 namespace Tealauncher.ViewModels;
 
-public partial class FriendViewModel(SocialViewModel social, string username) : ViewModelBase
+public partial class FriendViewModel(SocialViewModel? social, string username) : ViewModelBase
 {
     public string Username { get; } = username;
 
@@ -27,14 +27,19 @@ public partial class FriendViewModel(SocialViewModel social, string username) : 
     [ObservableProperty] private int _unread;
     [ObservableProperty] private bool _isServer;
     [ObservableProperty] private bool _hasShare;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText))] private bool _isTyping;
+
+    DispatcherTimer? _typingTimer;
 
     public bool HasUnread => Unread > 0;
-    public bool CanInvite => Online && social.IsHosting;
+    public bool CanInvite => Online && social is { IsHosting: true };
     public string VersionText => Mc == null ? "" : string.IsNullOrEmpty(Loader) || Loader == "vanilla" ? Mc : $"{Mc} {Loader} {LoaderVersion}";
 
-    public string StatusText => !Online ? Loc.T("friends_offline")
+    public string StatusText => IsTyping ? Loc.T("chat_typing")
+        : !Online ? Loc.T("friends_offline")
         : WorldOpen && IsServer ? Loc.T("friends_serverOpen", Instance ?? "", VersionText)
         : WorldOpen ? Loc.T("friends_worldOpen", Instance ?? "", VersionText)
+        : State == "playing" && string.IsNullOrEmpty(Instance) ? Loc.T("friends_playingHidden")
         : State == "playing" ? Loc.T("friends_playing", Instance ?? "", VersionText)
         : Loc.T("friends_online");
 
@@ -42,6 +47,24 @@ public partial class FriendViewModel(SocialViewModel social, string username) : 
         !Online ? "#7A7D85" : WorldOpen ? "#4FD1C1" : State == "playing" ? "#5BD27A" : "#E3C26B"));
 
     partial void OnUnreadChanged(int value) => OnPropertyChanged(nameof(HasUnread));
+
+    public void ShowTyping()
+    {
+        if (_typingTimer == null)
+        {
+            _typingTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            _typingTimer.Tick += (_, _) => StopTyping();
+        }
+        _typingTimer.Stop();
+        _typingTimer.Start();
+        IsTyping = true;
+    }
+
+    public void StopTyping()
+    {
+        _typingTimer?.Stop();
+        IsTyping = false;
+    }
 
     public void Apply(JsonObject p)
     {
@@ -63,16 +86,9 @@ public partial class FriendViewModel(SocialViewModel social, string username) : 
 
     public void RefreshInvite() => OnPropertyChanged(nameof(CanInvite));
 
-    [RelayCommand] private Task Join() => social.JoinAsync(this);
-    [RelayCommand] private Task Invite() => social.InviteAsync(this);
-    [RelayCommand] private Task Remove() => social.RemoveFriendAsync(this);
-    [RelayCommand] private void Chat() => social.SelectedFriend = this;
-}
-
-public sealed record ChatLineViewModel(string From, string Text, DateTimeOffset Time, bool IsMine)
-{
-    public string TimeText => Time.ToLocalTime().ToString("HH:mm");
-    public Avalonia.Layout.HorizontalAlignment Alignment => IsMine ? Avalonia.Layout.HorizontalAlignment.Right : Avalonia.Layout.HorizontalAlignment.Left;
+    [RelayCommand] private Task Join() => social?.JoinAsync(this) ?? Task.CompletedTask;
+    [RelayCommand] private Task Invite() => social?.InviteAsync(this) ?? Task.CompletedTask;
+    [RelayCommand] private Task Remove() => social?.RemoveFriendAsync(this) ?? Task.CompletedTask;
 }
 
 public partial class RequestViewModel(SocialViewModel social, string username, bool incoming) : ViewModelBase
@@ -97,10 +113,14 @@ public partial class SocialViewModel : ViewModelBase
     public SocialViewModel(MainWindowViewModel main)
     {
         _main = main;
+        Attachments = new AttachmentsViewModel(main);
         _joinMode = LauncherSettings.Current.WorldJoinMode == "invite" ? "invite" : "friends";
+        Friends.CollectionChanged += (_, _) => UpdateOnline();
     }
 
+    public AttachmentsViewModel Attachments { get; }
     public ObservableCollection<FriendViewModel> Friends { get; } = [];
+    public ObservableCollection<FriendViewModel> OnlineFriends { get; } = [];
     public ObservableCollection<RequestViewModel> Requests { get; } = [];
     public ObservableCollection<ChatLineViewModel> Messages { get; private set; } = [];
     public IReadOnlyList<OptionItem> JoinModes { get; } = [new("friends", Loc.T("friends_modeAll")), new("invite", Loc.T("friends_modeInvite"))];
@@ -111,6 +131,8 @@ public partial class SocialViewModel : ViewModelBase
     [ObservableProperty] private string _myName = "";
     [ObservableProperty] private FriendViewModel? _selectedFriend;
     [ObservableProperty] private string _chatText = "";
+    [ObservableProperty] private string _chatError = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasReplyTo))] private ChatLineViewModel? _replyTo;
     [ObservableProperty] private string _addName = "";
     [ObservableProperty] private string _message = "";
     [ObservableProperty] private string _joinMode;
@@ -119,10 +141,18 @@ public partial class SocialViewModel : ViewModelBase
     bool _shareReady;
     [ObservableProperty] private int? _lanPort;
     [ObservableProperty] private int _totalUnread;
+    [ObservableProperty] private int _unreadMessages;
+    [ObservableProperty] private int _incomingRequests;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasStats), nameof(StatsText))] private long _playersTotal;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatsText))] private long _playersOnline;
+
+    public bool HasStats => PlayersTotal > 0;
+    public string StatsText => Loc.T("community_playersShort", PlayersTotal, PlayersOnline);
 
     public bool IsJoinProxyActive(InstanceViewModel instance) => _joinProxies.ContainsKey(instance);
 
     public bool IsHosting => (HostingInstance != null || HostingServer != null) && LanPort != null;
+    public bool HasReplyTo => ReplyTo != null;
     public bool HasSelectedFriend => SelectedFriend != null;
     public string HostingText => !IsHosting ? Loc.T("friends_notHosting")
         : HostingServer != null ? Loc.T("friends_hostingServer", HostingServer.Name) : Loc.T("friends_hosting", HostingInstance!.Name);
@@ -159,6 +189,9 @@ public partial class SocialViewModel : ViewModelBase
     partial void OnSelectedFriendChanged(FriendViewModel? value)
     {
         OnPropertyChanged(nameof(HasSelectedFriend));
+        ReplyTo = null;
+        ChatError = "";
+        Attachments.Clear();
         if (value == null)
         {
             Messages = [];
@@ -178,7 +211,38 @@ public partial class SocialViewModel : ViewModelBase
         return list;
     }
 
-    void UpdateUnread() => TotalUnread = Friends.Sum(f => f.Unread) + Requests.Count(r => r.Incoming);
+    static void AddLine(ObservableCollection<ChatLineViewModel> chat, ChatLineViewModel line)
+    {
+        if (chat.Count == 0 || chat[^1].Time.ToLocalTime().Date != line.Time.ToLocalTime().Date)
+        {
+            foreach (var old in chat.Where(l => l.HasDay)) old.DayText = TimeText.Day(old.Time);
+            line.DayText = TimeText.Day(line.Time);
+        }
+        chat.Add(line);
+    }
+
+    void UpdateUnread()
+    {
+        UnreadMessages = Friends.Sum(f => f.Unread);
+        IncomingRequests = Requests.Count(r => r.Incoming);
+        TotalUnread = UnreadMessages + IncomingRequests;
+    }
+
+    public void MarkSelectedRead()
+    {
+        if (SelectedFriend is not { Unread: > 0 } friend) return;
+        friend.Unread = 0;
+        UpdateUnread();
+        _ = LoadHistoryAsync(friend.Username);
+    }
+
+    void UpdateOnline()
+    {
+        var online = Friends.Where(f => f.Online).ToList();
+        if (OnlineFriends.SequenceEqual(online)) return;
+        OnlineFriends.Clear();
+        foreach (var friend in online) OnlineFriends.Add(friend);
+    }
 
     public Account? SocialAccount =>
         _main.SelectedAccount is { Type: AccountType.Tealauncher } selected ? selected : _main.Accounts.FirstOrDefault(a => a.Type == AccountType.Tealauncher);
@@ -190,6 +254,10 @@ public partial class SocialViewModel : ViewModelBase
         try
         {
             IsAdmin = await SocialApi.IsAdminAsync(token);
+        }
+        catch (SocialException e) when (e.Code == "unauthorized" && token == Token)
+        {
+            await HandleUnauthorizedAsync();
         }
         catch (Exception)
         {
@@ -217,6 +285,7 @@ public partial class SocialViewModel : ViewModelBase
         IsLoggedIn = account?.SocialToken != null;
         MyName = account?.Name ?? "";
         UpdateUnread();
+        _main.Community.AccountChanged();
         if (account?.SocialToken is not { } token) return;
         var connection = new SocialConnection(token);
         connection.MessageReceived += m => Dispatcher.UIThread.Post(() => Handle(m));
@@ -226,6 +295,9 @@ public partial class SocialViewModel : ViewModelBase
             if (c)
             {
                 _ = ReloadFriendsAsync();
+                _ = ReloadStatsAsync();
+                if (SelectedFriend is { } open && _main.Community.ChatVisible) _ = LoadHistoryAsync(open.Username);
+                _ = _main.Community.SendStatsAsync();
                 NotificationCenter.Instance.OnLoggedIn();
             }
         });
@@ -248,7 +320,15 @@ public partial class SocialViewModel : ViewModelBase
             {
                 if (node is not JsonObject p || p.Str("username") is not { } name) continue;
                 names.Add(name);
-                Friend(name).Apply(p);
+                var friend = Friend(name);
+                friend.Apply(p);
+                if (p["unread"] != null && (friend != SelectedFriend || !_main.Community.ChatVisible))
+                {
+                    var unread = (int)p.Long("unread");
+                    if (unread > friend.Unread && App.OnScreen == null)
+                        Notify("chat", name, Loc.T("notify_chatTitle", name), Loc.T("notify_unreadText", unread), null);
+                    friend.Unread = unread;
+                }
             }
             foreach (var stale in Friends.Where(f => !names.Contains(f.Username)).ToList()) Friends.Remove(stale);
             Requests.Clear();
@@ -273,6 +353,33 @@ public partial class SocialViewModel : ViewModelBase
         Message = Loc.T("social_err_unauthorized");
     }
 
+    async Task HandleBanAsync(JsonObject ban)
+    {
+        await HandleUnauthorizedAsync();
+        await Dialogs.Error(Loc.T("penalty_bannedTitle"), new SocialException("banned", ban).Message);
+    }
+
+    public async Task ReloadStatsAsync()
+    {
+        if (Token is not { } token) return;
+        try
+        {
+            var stats = await SocialApi.StatsAsync(token);
+            if (token != Token) return;
+            PlayersTotal = stats.Long("players");
+            PlayersOnline = stats.Long("online");
+        }
+        catch (SocialException)
+        {
+        }
+    }
+
+    public void ShowPlayer(string username)
+    {
+        _main.OpenCommunity(CommunityViewModel.Page);
+        _main.Community.OpenPlayer(username);
+    }
+
     FriendViewModel Friend(string name)
     {
         var f = Friends.FirstOrDefault(x => string.Equals(x.Username, name, StringComparison.OrdinalIgnoreCase));
@@ -290,6 +397,7 @@ public partial class SocialViewModel : ViewModelBase
             var current = Friends.IndexOf(sorted[i]);
             if (current != i) Friends.Move(current, i);
         }
+        UpdateOnline();
     }
 
     void Handle(JsonObject m)
@@ -318,7 +426,7 @@ public partial class SocialViewModel : ViewModelBase
                     if (!Requests.Any(r => r.Incoming && r.Username.Equals(from, StringComparison.OrdinalIgnoreCase)))
                         Requests.Add(new RequestViewModel(this, from, true));
                     UpdateUnread();
-                    Notify("request", from, Loc.T("notify_requestTitle"), Loc.T("notify_requestText", from), () => _main.OpenFriendsCommand.Execute(null));
+                    Notify("request", from, Loc.T("notify_requestTitle"), Loc.T("notify_requestText", from), () => _main.OpenCommunity(CommunityViewModel.Requests));
                 }
                 break;
             case "friend_accepted":
@@ -341,6 +449,16 @@ public partial class SocialViewModel : ViewModelBase
             case "chat":
                 ReceiveChat(m);
                 break;
+            case "typing":
+                Friends.FirstOrDefault(f => f.Username.Equals(m.Str("from"), StringComparison.OrdinalIgnoreCase))?.ShowTyping();
+                break;
+            case "read":
+                if (m.Str("from") is { } reader)
+                    foreach (var line in Chat(reader).Where(l => l.IsMine && l.Id <= m.Long("id"))) line.Read = true;
+                break;
+            case "banned":
+                _ = HandleBanAsync(m);
+                break;
             case "notify":
                 NotificationCenter.Instance.HandleServer(m);
                 break;
@@ -362,29 +480,30 @@ public partial class SocialViewModel : ViewModelBase
 
     void ReceiveChat(JsonObject m)
     {
-        var from = m.Str("from") ?? "";
-        var to = m.Str("to") ?? "";
-        var mine = from.Equals(MyName, StringComparison.OrdinalIgnoreCase);
-        var other = mine ? to : from;
-        var id = m.Long("created");
-        var line = new ChatLineViewModel(from, m.Str("text") ?? "", DateTimeOffset.FromUnixTimeSeconds(id), mine);
-        Chat(other).Add(line);
+        var line = new ChatLineViewModel(this, m);
+        var other = line.IsMine ? m.Str("to") ?? "" : line.From;
+        AddLine(Chat(other), line);
         BroadcastChat(other, line);
-        if (mine) return;
+        if (line.IsMine) return;
         var friend = Friend(other);
-        if (SelectedFriend != friend || !FriendsWindowVisible)
+        friend.StopTyping();
+        if (SelectedFriend == friend && _main.Community.ChatVisible)
         {
-            friend.Unread++;
-            UpdateUnread();
-            Notify("chat", from, Loc.T("notify_chatTitle", from), line.Text.Length > 120 ? line.Text[..120] + "…" : line.Text, () =>
-            {
-                _main.OpenFriendsCommand.Execute(null);
-                SelectedFriend = friend;
-            });
+            _ = SendToFriendAsync("read", friend);
+            return;
         }
+        friend.Unread++;
+        UpdateUnread();
+        var text = line.Preview;
+        Notify("chat", line.From, Loc.T("notify_chatTitle", line.From), text.Length > 120 ? text[..120] + "…" : text, () =>
+        {
+            SelectedFriend = friend;
+            _main.OpenCommunity(CommunityViewModel.Messages);
+        });
     }
 
-    public bool FriendsWindowVisible { get; set; }
+    Task SendToFriendAsync(string type, FriendViewModel friend) =>
+        _connection?.SendAsync(new JsonObject { ["type"] = type, ["to"] = friend.Username }) ?? Task.CompletedTask;
 
     async Task LoadHistoryAsync(string username)
     {
@@ -392,29 +511,74 @@ public partial class SocialViewModel : ViewModelBase
         try
         {
             var data = await SocialApi.ChatHistoryAsync(token, username);
+            var lines = (data.Arr("messages") ?? []).OfType<JsonObject>().Select(m => new ChatLineViewModel(this, m)).ToList();
+            var last = lines.Count > 0 ? lines[^1].Id : 0;
             var chat = Chat(username);
-            var existing = chat.ToList();
+            lines.AddRange(chat.Where(l => l.Id > last).ToList());
             chat.Clear();
-            foreach (var node in data.Arr("messages") ?? [])
-            {
-                if (node is not JsonObject m) continue;
-                var from = m.Str("from") ?? "";
-                chat.Add(new ChatLineViewModel(from, m.Str("text") ?? "", DateTimeOffset.FromUnixTimeSeconds(m.Long("created")), from.Equals(MyName, StringComparison.OrdinalIgnoreCase)));
-            }
-            foreach (var line in existing.Where(l => !chat.Any(c => c.Time == l.Time && c.Text == l.Text))) chat.Add(line);
+            foreach (var line in lines) AddLine(chat, line);
         }
         catch (SocialException)
         {
         }
     }
 
+    static readonly TimeSpan TypingPause = TimeSpan.FromSeconds(3);
+    DateTime _typingSent;
+
+    partial void OnChatTextChanged(string value)
+    {
+        if (SelectedFriend is not { Online: true } friend || string.IsNullOrWhiteSpace(value) || DateTime.UtcNow - _typingSent < TypingPause) return;
+        _typingSent = DateTime.UtcNow;
+        _ = SendToFriendAsync("typing", friend);
+    }
+
+    [RelayCommand]
+    private void Reply(ChatLineViewModel line) => ReplyTo = line;
+
+    [RelayCommand]
+    private void CancelReply() => ReplyTo = null;
+
     [RelayCommand]
     private async Task SendChat()
     {
         var text = ChatText.Trim();
-        if (text.Length == 0 || SelectedFriend == null || _connection == null) return;
-        ChatText = "";
-        await _connection.SendAsync(new JsonObject { ["type"] = "chat", ["to"] = SelectedFriend.Username, ["text"] = text });
+        if (SelectedFriend is not { } friend || Token is not { } token || Attachments.Busy || text.Length == 0 && !Attachments.HasAny) return;
+        ChatError = "";
+        if (_connection is not { IsConnected: true } connection)
+        {
+            ChatError = Loc.T("social_err_offline");
+            return;
+        }
+        var reply = ReplyTo?.Id ?? 0;
+        if (!Attachments.HasAny)
+        {
+            ChatText = "";
+            ReplyTo = null;
+            _typingSent = default;
+            await connection.SendAsync(new JsonObject { ["type"] = "chat", ["to"] = friend.Username, ["text"] = text, ["reply"] = reply });
+            return;
+        }
+        Attachments.Busy = true;
+        try
+        {
+            var message = await Attachments.BuildAsync(true);
+            message["text"] = text;
+            message["reply"] = reply;
+            await SocialApi.SendMessageAsync(token, friend.Username, message);
+            if (ChatText.Trim() == text) ChatText = "";
+            if (SelectedFriend != friend) return;
+            Attachments.Clear();
+            ReplyTo = null;
+        }
+        catch (SocialException e)
+        {
+            if (SelectedFriend == friend) ChatError = e.Message;
+        }
+        finally
+        {
+            Attachments.Busy = false;
+        }
     }
 
     [RelayCommand]
@@ -597,7 +761,16 @@ public partial class SocialViewModel : ViewModelBase
 
     async Task<InstanceViewModel?> SyncInstanceAsync(FriendViewModel friend, string token)
     {
-        var fetched = await Core.Sync.ShareSync.FetchAsync(token, friend.Username, CancellationToken.None);
+        (Core.Sync.ShareManifest Manifest, bool HasConfig)? fetched;
+        try
+        {
+            fetched = await Core.Sync.ShareSync.FetchAsync(token, Core.Sync.ShareSync.HostPath(friend.Username), CancellationToken.None);
+        }
+        catch (Exception e)
+        {
+            await Dialogs.Error(Loc.T("sync_failedTitle"), e.Message);
+            return null;
+        }
         if (fetched is not { } share) return await PickInstanceAsync(friend);
         var manifest = share.Manifest;
         if (manifest.Unknown.Count > 0)
@@ -634,9 +807,8 @@ public partial class SocialViewModel : ViewModelBase
         _main.IsBusy = true;
         try
         {
-            await Task.Run(() => Core.Sync.ShareSync.ApplyAsync(token, friend.Username, manifest, share.HasConfig, instance.Instance, sink, CancellationToken.None,
-                scripts => Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => Dialogs.Confirm(Loc.T("sync_scriptsTitle"),
-                    Loc.T("sync_scriptsText", friend.Username, string.Join("\n", scripts.Take(15)) + (scripts.Count > 15 ? "\n… +" + (scripts.Count - 15) : ""))))));
+            await Task.Run(() => Core.Sync.ShareSync.ApplyAsync(token, Core.Sync.ShareSync.HostPath(friend.Username), manifest, share.HasConfig, instance.Instance, sink, CancellationToken.None,
+                scripts => ConfirmScripts(friend.Username, scripts)));
             instance.AppendLauncherLine(Loc.T("sync_done", manifest.Files.Count));
         }
         catch (Exception e)

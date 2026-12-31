@@ -45,11 +45,11 @@ public static class BlockTypes
 {
     public static readonly IReadOnlyList<string> All =
     [
-        "title", "toolbar", "account", "spacer", "instanceGrid", "instanceCards", "instanceList",
+        "menu", "packs", "packPanel", "title", "toolbar", "account", "spacer", "instanceGrid", "instanceCards", "instanceList",
         "details", "actions", "navRail", "hero", "playBar", "playButton", "instanceSelector", "status"
     ];
 
-    public static readonly HashSet<string> Fill = ["instanceGrid", "instanceCards", "instanceList", "hero", "spacer"];
+    public static readonly HashSet<string> Fill = ["menu", "packs", "packPanel", "instanceGrid", "instanceCards", "instanceList", "hero", "spacer"];
 
     public static readonly HashSet<string> Configurable = ["toolbar", "actions", "navRail"];
 
@@ -128,6 +128,17 @@ public static class BuiltInLayouts
 
     public static IReadOnlyList<LayoutDefinition> All { get; } =
     [
+        new()
+        {
+            Id = "main", Name = "layout_main", DescriptionKey = "layout_main_desc", BuiltIn = true, SuggestedTheme = "main",
+            RightWidth = 270,
+            Zones = new()
+            {
+                ["top"] = [B("menu")],
+                ["center"] = [B("packs")],
+                ["right"] = [B("packPanel")]
+            }
+        },
         new()
         {
             Id = "prism", Name = "layout_prism", DescriptionKey = "layout_prism_desc", BuiltIn = true, SuggestedTheme = "dark",

@@ -12,11 +12,11 @@ public static class AppPaths
     public static string AccountsFile => Path.Combine(Root, "accounts.json");
     public static string SettingsFile => Path.Combine(Root, "settings.json");
 
+    public static bool IsPortable => File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.txt"));
+
     static string ResolveRoot()
     {
-        var exeDir = AppContext.BaseDirectory;
-        if (File.Exists(Path.Combine(exeDir, "portable.txt")))
-            return Path.Combine(exeDir, "data");
+        if (IsPortable) return Path.Combine(AppContext.BaseDirectory, "data");
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Tealauncher");
     }
 

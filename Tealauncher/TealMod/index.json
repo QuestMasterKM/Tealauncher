@@ -1,3 +1,16 @@
 [
-  { "file": "tealauncher-friends-neoforge-1.21.1.jar", "loaders": ["neoforge"], "min": "1.21", "max": "1.21.1" }
+  {"file": "tealauncher-friends-fabric-1.21-1.21.1.jar", "loaders": ["fabric"], "min": "1.21", "max": "1.21.1"},
+  {"file": "tealauncher-friends-forge-1.21-1.21.1.jar", "loaders": ["neoforge"], "min": "1.21", "max": "1.21.1"},
+  {"file": "tealauncher-friends-fabric-1.21.2-1.21.5.jar", "loaders": ["fabric"], "min": "1.21.2", "max": "1.21.4"},
+  {"file": "tealauncher-friends-forge-1.21.2-1.21.5.jar", "loaders": ["neoforge"], "min": "1.21.2", "max": "1.21.4"},
+  {"file": "tealauncher-friends-fabric-1.21.6-1.21.8.jar", "loaders": ["fabric"], "min": "1.21.6", "max": "1.21.8"},
+  {"file": "tealauncher-friends-forge-1.21.6-1.21.8.jar", "loaders": ["forge", "neoforge"], "min": "1.21.6", "max": "1.21.8"},
+  {"file": "tealauncher-friends-fabric-1.21.9-1.21.10.jar", "loaders": ["fabric"], "min": "1.21.9", "max": "1.21.9"},
+  {"file": "tealauncher-friends-forge-1.21.9-1.21.10.jar", "loaders": ["forge", "neoforge"], "min": "1.21.9", "max": "1.21.10"},
+  {"file": "tealauncher-friends-fabric-26.1-26.1.2.jar", "loaders": ["fabric"], "min": "26.1.1", "max": "26.1.1"},
+  {"file": "tealauncher-friends-forge-26.1-26.1.2.jar", "loaders": ["forge", "neoforge"], "min": "26.1", "max": "26.1.1"},
+  {"file": "tealauncher-friends-fabric-26.2.jar", "loaders": ["fabric"], "min": "26.2", "max": "26.2"},
+  {"file": "tealauncher-friends-forge-26.2.jar", "loaders": ["forge", "neoforge"], "min": "26.2", "max": "26.2"},
+  {"file": "tealauncher-friends-fabric-26.3.jar", "loaders": ["fabric"], "min": "26.3", "max": "26.3"},
+  {"file": "tealauncher-friends-forge-26.3.jar", "loaders": ["forge", "neoforge"], "min": "26.3", "max": "26.3"}
 ]

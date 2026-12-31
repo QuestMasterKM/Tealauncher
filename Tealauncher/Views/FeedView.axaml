@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:v="using:Tealauncher.Views"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.FeedView"
+             x:DataType="vm:FeedViewModel">
+  <ScrollViewer x:Name="Scroll">
+    <StackPanel Spacing="10" Margin="6,12,12,12">
+      <Border Classes="panel" Padding="12">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="Auto,*" IsEnabled="{Binding !Attachments.Busy}">
+            <c:PlayerFace Username="{Binding Social.MyName}" Width="36" Height="36" VerticalAlignment="Top" />
+            <TextBox x:Name="PostBox" Grid.Column="1" Margin="12,0,0,0" Text="{Binding Text}" Watermark="{l:T feed_watermark}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="36" MaxHeight="160" MaxLength="2000" />
+          </Grid>
+          <v:AttachPreview DataContext="{Binding Attachments}" />
+          <Grid ColumnDefinitions="Auto,*,Auto" IsEnabled="{Binding !Attachments.Busy}">
+            <v:AttachButtons DataContext="{Binding Attachments}" />
+            <Button Grid.Column="2" Classes="accent" Content="{l:T feed_publish}" Command="{Binding PublishCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <Button Classes="section" Classes.on="{Binding EveryoneOnly}" Content="{l:T feed_everyone}" Command="{Binding ShowCommand}" CommandParameter="all" />
+        <Button Grid.Column="1" Classes="section" Classes.on="{Binding FriendsOnly}" Margin="4,0,0,0" Content="{l:T feed_friends}" Command="{Binding ShowCommand}" CommandParameter="friends" />
+        <Button Grid.Column="3" Content="{l:T feed_refresh}" Command="{Binding RefreshCommand}" IsEnabled="{Binding !Loading}" />
+      </Grid>
+
+      <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Text="{Binding EmptyText}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Margin="20,50" IsVisible="{Binding IsEmpty}" />
+
+      <ItemsControl ItemsSource="{Binding Posts}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PostViewModel">
+            <Border Classes="panel" Padding="14" Margin="0,0,0,10">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <Button Classes="player" Command="{Binding OpenAuthorCommand}">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <c:PlayerFace Username="{Binding User}" Width="38" Height="38" />
+                      <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <TextBlock Text="{Binding User}" FontWeight="SemiBold" />
+                          <TextBlock Text="{l:T feed_yourFriend}" Classes="muted" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding IsFriend}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding When}" Classes="muted" FontSize="12" />
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                  <Button Grid.Column="1" VerticalAlignment="Center" Content="{l:T friends_add}" Command="{Binding AddCommand}" IsVisible="{Binding CanAdd}" />
+                  <Button Grid.Column="2" Classes="link" Margin="10,0,0,0" VerticalAlignment="Center" Content="{l:T feed_more}">
+                    <Button.Flyout>
+                      <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuItem Header="{l:T community_openPage}" Command="{Binding OpenAuthorCommand}" />
+                        <MenuItem Header="{l:T feed_report}" Command="{Binding ReportCommand}" IsVisible="{Binding CanReport}" />
+                        <MenuItem Header="{l:T feed_delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" />
+                      </MenuFlyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+                <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding HasText}" />
+                <ContentControl Content="{Binding Picture}" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ContentControl Content="{Binding Pack}" HorizontalContentAlignment="Stretch" IsVisible="{Binding Pack, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Command="{Binding LikeCommand}" ToolTip.Tip="{l:T feed_like}" AutomationProperties.Name="{l:T feed_like}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Path Classes="heart" Classes.liked="{Binding Liked}" Data="{StaticResource IconHeart}" Width="15" Height="14" Stretch="Uniform" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Likes}" />
+                    </StackPanel>
+                  </Button>
+                  <Button Content="{Binding CommentsText}" Command="{Binding ToggleCommentsCommand}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Note}" Classes="muted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <StackPanel Spacing="10" IsVisible="{Binding ShowComments}">
+                  <Border Height="1" Background="{DynamicResource BorderSoftBrush}" />
+                  <ItemsControl ItemsSource="{Binding Comments}" IsVisible="{Binding Comments.Count}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:CommentViewModel">
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+                          <c:PlayerFace Username="{Binding User}" Width="28" Height="28" VerticalAlignment="Top" />
+                          <StackPanel Grid.Column="1" Margin="10,0,8,0">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <TextBlock Text="{Binding User}" FontWeight="SemiBold" />
+                              <TextBlock Text="{Binding When}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Top">
+                            <Button Classes="link" Content="{l:T feed_report}" Command="{Binding ReportCommand}" IsVisible="{Binding CanReport}" />
+                            <Button Classes="link" Content="{l:T feed_delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" />
+                          </StackPanel>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Text="{Binding NewComment}" Watermark="{l:T feed_commentWatermark}" MaxLength="500" KeyDown="OnCommentKey" />
+                    <Button Grid.Column="1" Margin="6,0,0,0" Content="{l:T friends_send}" Command="{Binding CommentCommand}" />
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding Loading}" />
+      <Button HorizontalAlignment="Center" Content="{l:T feed_loadMore}" Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMore}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

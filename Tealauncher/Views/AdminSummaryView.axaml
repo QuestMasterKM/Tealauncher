@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:v="using:Tealauncher.Views"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.AdminSummaryView"
+             x:DataType="vm:AdminSummaryViewModel">
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+      <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsLoaded}">
+        <Button Content="{Binding TicketsText}" Click="OnTickets" />
+        <Button Content="{Binding ReportsText}" Click="OnReports" />
+      </StackPanel>
+      <Button Grid.Column="1" Content="{l:T feed_refresh}" Command="{Binding RefreshCommand}" />
+    </Grid>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Groups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:AdminFigures">
+            <Border Classes="panel" Padding="14" Margin="0,0,12,10">
+              <StackPanel Spacing="10">
+                <TextBlock Text="{Binding Title}" Classes="caption" />
+                <ItemsControl ItemsSource="{Binding Items}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel ItemWidth="205" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AdminFigure">
+                      <StackPanel Margin="0,0,10,10">
+                        <TextBlock Text="{Binding Value}" Classes="figure" />
+                        <TextBlock Text="{Binding Label}" Classes="muted" FontSize="12" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

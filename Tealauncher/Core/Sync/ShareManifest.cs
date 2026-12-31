@@ -152,11 +152,15 @@ public static class ShareSync
         return request;
     }
 
+    public static JsonNode? ToJson(ShareManifest manifest) => JsonNode.Parse(JsonSerializer.Serialize(manifest, JsonUtil.Options));
+
+    public static string HostPath(string host) => "/api/share/" + Uri.EscapeDataString(host);
+
     public static async Task PublishAsync(string token, ShareManifest manifest, byte[]? config, CancellationToken ct)
     {
         var body = new JsonObject
         {
-            ["manifest"] = JsonNode.Parse(JsonSerializer.Serialize(manifest, JsonUtil.Options)),
+            ["manifest"] = ToJson(manifest),
             ["config"] = config == null ? null : Convert.ToBase64String(config)
         };
         using var request = Request(HttpMethod.Post, "/api/share", token);
@@ -165,9 +169,9 @@ public static class ShareSync
         response.EnsureSuccessStatusCode();
     }
 
-    public static async Task<(ShareManifest Manifest, bool HasConfig)?> FetchAsync(string token, string host, CancellationToken ct)
+    public static async Task<(ShareManifest Manifest, bool HasConfig)?> FetchAsync(string token, string path, CancellationToken ct)
     {
-        using var request = Request(HttpMethod.Get, "/api/share/" + Uri.EscapeDataString(host), token);
+        using var request = Request(HttpMethod.Get, path, token);
         using var response = await Http.SendAsync(request, ct);
         if (!response.IsSuccessStatusCode) return null;
         var json = JsonNode.Parse(await response.Content.ReadAsStringAsync(ct));
@@ -175,7 +179,7 @@ public static class ShareSync
         return manifest == null ? null : (manifest, json.Bool("hasConfig") == true);
     }
 
-    public static async Task ApplyAsync(string token, string host, ShareManifest manifest, bool hasConfig, Instance target, IProgressSink sink, CancellationToken ct, Func<IReadOnlyList<string>, Task<bool>>? confirmScripts = null)
+    public static async Task ApplyAsync(string token, string path, ShareManifest manifest, bool hasConfig, Instance target, IProgressSink sink, CancellationToken ct, Func<IReadOnlyList<string>, Task<bool>>? confirmScripts = null)
     {
         var items = new List<DownloadItem>();
         var verified = await VerifyWithModrinthAsync(manifest.Files, sink.Log, ct);
@@ -194,16 +198,16 @@ public static class ShareSync
             }
             foreach (var f in wanted)
             {
-                var path = Path.Combine(dir, f.FileName);
-                if (File.Exists(path) && Net.Sha1Of(path).Equals(f.Sha1, StringComparison.OrdinalIgnoreCase)) continue;
-                if (File.Exists(path + ".disabled")) File.Delete(path + ".disabled");
-                items.Add(new DownloadItem(f.Url, path, f.Sha1, f.Size));
+                var file = Path.Combine(dir, f.FileName);
+                if (File.Exists(file) && Net.Sha1Of(file).Equals(f.Sha1, StringComparison.OrdinalIgnoreCase)) continue;
+                if (File.Exists(file + ".disabled")) File.Delete(file + ".disabled");
+                items.Add(new DownloadItem(f.Url, file, f.Sha1, f.Size));
             }
         }
         await Net.DownloadAllAsync(items, sink, Loc.T("sync_downloading"), ct);
         if (!hasConfig) return;
         sink.Status(Loc.T("sync_config"));
-        using var request = Request(HttpMethod.Get, "/api/share/" + Uri.EscapeDataString(host) + "/config.zip", token);
+        using var request = Request(HttpMethod.Get, path + "/config.zip", token);
         using var response = await Http.SendAsync(request, ct);
         if (!response.IsSuccessStatusCode) return;
         Directory.CreateDirectory(AppPaths.Cache);

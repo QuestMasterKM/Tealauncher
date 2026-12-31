@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Security;
@@ -7,10 +8,20 @@ using System.Text.Json.Nodes;
 
 namespace Tealauncher.Core.Social;
 
-public sealed class SocialException(string code, long retryAfter = 0) : Exception(
-    code == "daily_limit" ? Loc.T("social_err_daily_limit", Math.Max(1, (int)Math.Ceiling(retryAfter / 3600.0))) : Loc.T("social_err_" + code))
+public sealed class SocialException(string code, JsonObject? details = null) : Exception(Describe(code, details))
 {
     public string Code { get; } = code;
+
+    public static string UntilText(long until) =>
+        until < 0 ? Loc.T("penalty_forever")
+        : Loc.T("penalty_until", DateTimeOffset.FromUnixTimeSeconds(until).ToLocalTime().ToString("d MMMM yyyy, HH:mm", CultureInfo.GetCultureInfo(Loc.Instance.Language)));
+
+    static string Describe(string code, JsonObject? details) => code switch
+    {
+        "daily_limit" => Loc.T("social_err_daily_limit", Math.Max(1, (int)Math.Ceiling(details.Long("retryAfter") / 3600.0))),
+        "banned" or "muted" => Loc.T("social_err_" + code, UntilText(details.Long("until")), details.Str("reason") ?? ""),
+        _ => Loc.T("social_err_" + code)
+    };
 }
 
 public static class SocialApi
@@ -61,7 +72,12 @@ public static class SocialApi
         }
     }
 
-    static readonly HttpClient Http = new(new SocketsHttpHandler
+    const int LargeBody = 256 * 1024;
+
+    static readonly HttpClient Http = CreateClient(TimeSpan.FromSeconds(20));
+    static readonly HttpClient Uploads = CreateClient(TimeSpan.FromMinutes(3));
+
+    static HttpClient CreateClient(TimeSpan timeout) => new(new SocketsHttpHandler
     {
         SslOptions = new SslClientAuthenticationOptions { RemoteCertificateValidationCallback = Validate },
         Proxy = AppProxy.Social,
@@ -69,7 +85,7 @@ public static class SocialApi
         ConnectTimeout = TimeSpan.FromSeconds(10),
         PooledConnectionLifetime = TimeSpan.FromMinutes(5)
     })
-    { Timeout = TimeSpan.FromSeconds(20) };
+    { Timeout = timeout };
 
     public static bool Validate(object sender, X509Certificate? certificate, X509Chain? chain, SslPolicyErrors errors)
     {
@@ -104,7 +120,7 @@ public static class SocialApi
         using var request = new HttpRequestMessage(method, ServerUrl.TrimEnd('/') + path);
         if (token != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         request.Content = content;
-        return await Http.SendAsync(request, ct);
+        return await (content?.Headers.ContentLength > LargeBody ? Uploads : Http).SendAsync(request, ct);
     }
 
     static async Task<HttpResponseMessage> SendWithFallbackAsync(HttpMethod method, string path, string? token, JsonObject? body, CancellationToken ct)
@@ -155,7 +171,7 @@ public static class SocialApi
             if (!response.IsSuccessStatusCode)
             {
                 var error = json as JsonObject;
-                throw new SocialException(error.Str("error") ?? "server", error.Long("retryAfter"));
+                throw new SocialException(error.Str("error") ?? "server", error);
             }
             return json;
         }
@@ -223,6 +239,73 @@ public static class SocialApi
 
     public static Task<JsonObject> ChatHistoryAsync(string token, string username, CancellationToken ct = default) =>
         SendAsync(HttpMethod.Get, "/api/chat/" + Uri.EscapeDataString(username), token, null, ct);
+
+    public static Task<JsonObject> ProfileAsync(string token, string username, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Get, "/api/profile/" + Uri.EscapeDataString(username), token, null, ct);
+
+    public static Task<JsonObject> SaveProfileAsync(string token, JsonObject profile, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Post, "/api/profile", token, profile, ct);
+
+    public static Task<JsonObject> ClearProfileAsync(string token, string username, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Delete, "/api/profile/" + Uri.EscapeDataString(username), token, null, ct);
+
+    public static Task<JsonObject> SendStatsAsync(string token, JsonObject stats, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Post, "/api/profile/stats", token, stats, ct);
+
+    public static string PicturePath(string id) => "/api/pictures/" + id;
+
+    public static Task<JsonObject> SendMessageAsync(string token, string username, JsonObject message, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Post, "/api/chat/" + Uri.EscapeDataString(username), token, message, ct);
+
+    public static string PostPath(long id) => "/api/feed/" + id;
+
+    public static string CommentPath(long id) => "/api/feed/comments/" + id;
+
+    public const string ReportsPath = "/api/reports";
+
+    public static Task<JsonObject> FeedAsync(string token, long? before, bool friends, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Get, "/api/feed?friends=" + (friends ? "true" : "false") + (before == null ? "" : "&before=" + before), token, null, ct);
+
+    public static Task<JsonObject> PublishPostAsync(string token, JsonObject post, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Post, "/api/feed", token, post, ct);
+
+    public static Task<JsonObject> LikeAsync(string token, long id, bool liked, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Post, PostPath(id) + "/like", token, new JsonObject { ["liked"] = liked }, ct);
+
+    public static Task<JsonObject> CommentsAsync(string token, long id, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Get, PostPath(id) + "/comments", token, null, ct);
+
+    public static Task<JsonObject> CommentAsync(string token, long id, string text, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Post, PostPath(id) + "/comments", token, new JsonObject { ["text"] = text }, ct);
+
+    public static Task<JsonObject> ReportAsync(string token, string path, string reason, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Post, path + "/report", token, new JsonObject { ["reason"] = reason }, ct);
+
+    public static Task<JsonArray> ReportsAsync(string token, CancellationToken ct = default) =>
+        SendListAsync(HttpMethod.Get, ReportsPath, token, ct);
+
+    public static Task<JsonObject> StatsAsync(string token, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Get, "/api/stats", token, null, ct);
+
+    public static Task<JsonObject> AdminSummaryAsync(string token, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Get, "/api/admin/summary", token, null, ct);
+
+    public static Task<JsonObject> AdminPlayersAsync(string token, string search, string filter, int offset, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Get, $"/api/admin/players?search={Uri.EscapeDataString(search)}&filter={filter}&offset={offset}", token, null, ct);
+
+    public static Task<JsonObject> AdminLogAsync(string token, long? before, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Get, "/api/admin/log" + (before == null ? "" : "?before=" + before), token, null, ct);
+
+    static string PenaltyPath(string username, string kind) => "/api/admin/players/" + Uri.EscapeDataString(username) + "/" + kind;
+
+    public static Task<JsonObject> PunishAsync(string token, string username, string kind, long hours, string reason, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Post, PenaltyPath(username, kind), token, new JsonObject { ["hours"] = hours, ["reason"] = reason }, ct);
+
+    public static Task<JsonObject> ForgiveAsync(string token, string username, string kind, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Delete, PenaltyPath(username, kind), token, null, ct);
+
+    public static Task<JsonObject> DeleteAsync(string token, string path, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Delete, path, token, null, ct);
 
     public static Task<JsonArray> TicketsAsync(string token, bool all, CancellationToken ct = default) =>
         SendListAsync(HttpMethod.Get, all ? "/api/tickets?all=true" : "/api/tickets", token, ct);

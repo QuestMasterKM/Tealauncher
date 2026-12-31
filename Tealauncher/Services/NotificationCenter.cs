@@ -224,16 +224,34 @@ public partial class NotificationCenter : ObservableObject
         Recount();
         Save();
         if (LauncherSettings.Current.NotificationSound) Sounds.Play(important);
-        if (popup && App.MainWindow is Views.MainWindow main)
-            main.ShowNotification(item, () =>
+        if (!popup) return;
+        Popup(item, () =>
+        {
+            item.Unread = false;
+            Recount();
+            Save();
+            if (onClick == null) Run(action);
+            else
             {
-                item.Unread = false;
-                Recount();
-                Save();
-                if (onClick != null) onClick();
-                else Run(action);
-            });
+                App.Reveal();
+                onClick();
+            }
+        });
     }
+
+    static void Popup(NotificationItem item, Action onClick)
+    {
+        if (App.OnScreen is { } main) main.ShowNotification(item, onClick);
+        else if (App.MainWindow is Views.MainWindow) Views.DesktopNotifications.Show(item, onClick);
+    }
+
+    public static void Hint(string title, string text) => Popup(new NotificationItem(new NotificationData
+    {
+        Kind = "launcher",
+        Title = title,
+        Text = text,
+        Time = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+    }), () => App.Reveal());
 
     public void Execute(NotificationItem item, string? action)
     {
@@ -262,15 +280,25 @@ public partial class NotificationCenter : ObservableObject
     void Run(string? action)
     {
         if (string.IsNullOrEmpty(action) || _main is not { } main) return;
+        App.Reveal();
         var parts = action.Split(':', 2);
         var arg = parts.Length > 1 ? parts[1] : "";
         InstanceViewModel? Inst() => main.Instances.FirstOrDefault(i => i.Instance.FolderName == arg);
         switch (parts[0])
         {
             case "friends":
-                main.OpenFriendsCommand.Execute(null);
                 if (arg.Length > 0 && main.Social.Friends.FirstOrDefault(f => f.Username.Equals(arg, StringComparison.OrdinalIgnoreCase)) is { } friend)
+                {
                     main.Social.SelectedFriend = friend;
+                    main.OpenCommunity(CommunityViewModel.Messages);
+                }
+                else main.OpenCommunity(main.Social.IncomingRequests > 0 ? CommunityViewModel.Requests : CommunityViewModel.Friends);
+                break;
+            case "feed":
+                main.OpenCommunity(CommunityViewModel.Feed);
+                break;
+            case "reports":
+                _ = main.OpenAdminAsync(reports: true);
                 break;
             case "news":
                 _ = OpenNewsAsync(long.TryParse(arg, out var newsId) ? newsId : 0);
@@ -336,6 +364,12 @@ public partial class NotificationCenter : ObservableObject
                 Push("ticket", $"adminticket:{ticket}", Loc.T("notif_ticketNew", from), subject, "adminticket:" + ticket, important: true);
                 TicketChanged?.Invoke(ticket);
                 break;
+            case "post_comment":
+                Push("friends", "comment:" + m.Str("target"), Loc.T("notif_comment", from), subject, "feed");
+                break;
+            case "report_new":
+                Push("ticket", $"report:{m.Str("target")}:{from}", Loc.T("notif_report", from), subject, "reports");
+                break;
             case "ticket_message":
                 Push("ticket", $"adminticket:{ticket}:{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}", Loc.T("notif_ticketMessage", from), subject, "adminticket:" + ticket, important: true);
                 TicketChanged?.Invoke(ticket);
@@ -379,8 +413,9 @@ public partial class NotificationCenter : ObservableObject
         var last = settings.LastNewsId;
         var fresh = News.Where(n => n.Long("id") > last).OrderBy(n => n.Long("id")).ToList();
         if (fresh.Count == 0) return;
+        var hidden = App.OnScreen == null;
         foreach (var n in fresh.TakeLast(3))
-            Push("news", "news:" + n.Long("id"), n.Str("title") ?? "", Loc.T("notif_newsText"), "news:" + n.Long("id"), popup: n.Bool("important") != true, important: n.Bool("important") == true);
+            Push("news", "news:" + n.Long("id"), n.Str("title") ?? "", Loc.T("notif_newsText"), "news:" + n.Long("id"), popup: hidden || n.Bool("important") != true, important: n.Bool("important") == true);
         settings.LastNewsId = fresh.Max(n => n.Long("id"));
         try
         {
@@ -389,7 +424,7 @@ public partial class NotificationCenter : ObservableObject
         catch (Exception)
         {
         }
-        if (fresh.LastOrDefault(n => n.Bool("important") == true) is { } important)
+        if (!hidden && fresh.LastOrDefault(n => n.Bool("important") == true) is { } important)
         {
             if (startup) await Task.Delay(1500);
             await OpenNewsAsync(important.Long("id"));

@@ -6,9 +6,24 @@
         Title="{l:T main_admin}"
         Width="980" Height="720" MinWidth="680" MinHeight="520"
         WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="Padding" Value="9,0" />
+    </Style>
+  </Window.Styles>
   <TabControl x:Name="Tabs" Margin="14,8,14,14">
+    <TabItem Header="{l:T summary_tab}">
+      <v:AdminSummaryView x:Name="SummaryPanel" Margin="0,10,0,0" />
+    </TabItem>
+    <TabItem x:Name="PlayersTab" Header="{l:T players_tab}">
+      <v:AdminPlayersView x:Name="PlayersPanel" Margin="0,10,0,0" />
+    </TabItem>
     <TabItem x:Name="TicketsTab" Header="{l:T admin_ticketsTab}">
       <v:TicketsView x:Name="TicketsPanel" Margin="0,10,0,0" />
+    </TabItem>
+    <TabItem x:Name="ReportsTab" Header="{l:T reports_tab}">
+      <v:ReportsView x:Name="ReportsPanel" Margin="0,10,0,0" />
     </TabItem>
     <TabItem x:Name="NewsTab" Header="{l:T admin_newsTab}">
       <v:NewsView x:Name="NewsPanel" Margin="0,10,0,0" />
@@ -38,6 +53,9 @@
           </StackPanel>
           <TextBox x:Name="Notes" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Watermark="{l:T admin_notesWatermark}" />
         </DockPanel>
+    </TabItem>
+    <TabItem x:Name="LogTab" Header="{l:T log_tab}">
+      <v:AdminLogView x:Name="LogPanel" Margin="0,10,0,0" />
     </TabItem>
   </TabControl>
 </Window>

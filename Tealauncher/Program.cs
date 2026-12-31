@@ -7,6 +7,7 @@ internal static class Program
 {
     public static string? LaunchFolder { get; private set; }
     public static bool UninstallMode { get; private set; }
+    public static bool TrayMode { get; private set; }
 
     [STAThread]
     public static void Main(string[] args)
@@ -14,8 +15,9 @@ internal static class Program
         var launchIndex = Array.IndexOf(args, "--launch");
         if (launchIndex >= 0 && launchIndex + 1 < args.Length) LaunchFolder = args[launchIndex + 1];
         UninstallMode = args.Contains("--uninstall");
+        TrayMode = OperatingSystem.IsWindows() && LaunchFolder == null && args.Contains(Core.Install.Autostart.Argument);
         var setup = OperatingSystem.IsWindows() && Core.Install.Installer.IsSetupFile;
-        if (!UninstallMode && !setup && SingleInstance.TrySend(LaunchFolder != null ? "launch\n" + LaunchFolder : "show")) return;
+        if (!UninstallMode && !setup && SingleInstance.TrySend(LaunchFolder != null ? "launch\n" + LaunchFolder : TrayMode ? "" : "show")) return;
         AppDomain.CurrentDomain.UnhandledException += (_, e) => WriteCrash(e.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, e) =>
         {

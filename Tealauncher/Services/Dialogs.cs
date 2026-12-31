@@ -56,9 +56,23 @@ public static class Dialogs
         return result;
     }
 
+    public static async Task ShowImage(Avalonia.Media.Imaging.Bitmap image)
+    {
+        var owner = App.ActiveWindow ?? App.MainWindow;
+        if (owner == null) return;
+        await new Window
+        {
+            Title = Loc.T("ticket_image"),
+            Width = Math.Min(1200, image.Size.Width + 40),
+            Height = Math.Min(860, image.Size.Height + 60),
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new Image { Source = image, Stretch = Stretch.Uniform, Margin = new Thickness(10) }
+        }.ShowDialog(owner);
+    }
+
     public static async Task<int> Choice(string title, string text, params string[] options)
     {
-        var owner = App.ActiveWindow;
+        var owner = App.ActiveWindow ?? App.Reveal();
         if (owner == null) return -1;
         var window = CreateWindow(title);
         var result = -1;
@@ -94,7 +108,7 @@ public static class Dialogs
             {
             }
         }
-        var owner_ = App.ActiveWindow;
+        var owner_ = App.ActiveWindow ?? App.Reveal();
         if (owner_ == null) return false;
         var window = CreateWindow(Loc.T("scan_title"));
         var trust = false;

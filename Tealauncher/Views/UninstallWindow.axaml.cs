@@ -20,7 +20,7 @@ public partial class UninstallWindow : Window
         CancelText.Text = Loc.T("common_cancel");
     }
 
-    void OnRemove(object? sender, RoutedEventArgs e)
+    async void OnRemove(object? sender, RoutedEventArgs e)
     {
         if (_done)
         {
@@ -28,8 +28,14 @@ public partial class UninstallWindow : Window
             return;
         }
         if (!OperatingSystem.IsWindows()) return;
+        RemoveButton.IsEnabled = false;
         try
         {
+            if (Installer.InstalledDir is { } dir && !await Installer.CloseRunningAsync(dir))
+            {
+                BodyText.Text = Loc.T("uninstall_closeLauncher");
+                return;
+            }
             Installer.Uninstall(DataCheck.IsChecked == true);
             _done = true;
             TitleText.Text = Loc.T("uninstall_doneTitle");
@@ -42,6 +48,10 @@ public partial class UninstallWindow : Window
         catch (Exception ex)
         {
             BodyText.Text = Loc.T("setup_failed", ex.Message);
+        }
+        finally
+        {
+            RemoveButton.IsEnabled = true;
         }
     }
 

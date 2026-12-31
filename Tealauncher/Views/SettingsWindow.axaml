@@ -30,6 +30,8 @@
     <CheckBox Content="{l:T settings_closeConsole}" IsChecked="{Binding CloseConsoleOnExit}" />
     <CheckBox Content="{l:T settings_discordPresence}" IsChecked="{Binding DiscordPresence}" />
     <CheckBox Content="{l:T settings_notificationSound}" IsChecked="{Binding NotificationSound}" />
+    <CheckBox Content="{l:T settings_autostart}" IsChecked="{Binding Autostart}" IsVisible="{Binding HasTray}" />
+    <CheckBox Content="{l:T settings_closeToTray}" IsChecked="{Binding CloseToTray}" IsVisible="{Binding HasTray}" />
     <TextBlock Text="{l:T settings_windowsMode}" />
     <StackPanel Orientation="Horizontal" Spacing="16">
       <RadioButton GroupName="winmode" Content="{l:T settings_windowsOverlay}" IsChecked="{Binding OverlayWindows}" />

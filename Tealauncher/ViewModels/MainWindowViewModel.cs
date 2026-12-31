@@ -58,6 +58,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         foreach (var server in Core.Servers.ServerStore.LoadAll()) Servers.Add(new ServerViewModel(this, server));
         Social = new SocialViewModel(this);
+        Community = new CommunityViewModel(this, Social);
         Social.Refresh();
         Presence = new DiscordPresence(this);
 
@@ -166,6 +167,9 @@ public partial class MainWindowViewModel : ViewModelBase
     public string Title => $"{AppInfo.Name} {AppInfo.Version}";
 
     public SocialViewModel Social { get; }
+    public CommunityViewModel Community { get; }
+
+    [ObservableProperty] private bool _communityOpen;
     public DiscordPresence Presence { get; }
     public ObservableCollection<ServerViewModel> Servers { get; } = [];
     ServersWindow? _serversWindow;
@@ -214,41 +218,54 @@ public partial class MainWindowViewModel : ViewModelBase
     FriendsWindow? _friendsWindow;
 
     [RelayCommand]
-    public void OpenFriends()
+    public void OpenFriends() => OpenCommunity(CommunityViewModel.Feed);
+
+    [RelayCommand]
+    private void ShowPacks() => CommunityOpen = false;
+
+    public void OpenCommunity(string section)
     {
+        Community.Open(section);
+        if (Appearance.LayoutManager.Current.Zone("top").Any(b => b.Type == "menu"))
+        {
+            CommunityOpen = true;
+            return;
+        }
         if (_friendsWindow != null)
         {
             _friendsWindow.Activate();
             return;
         }
-        _friendsWindow = new FriendsWindow { DataContext = Social };
+        _friendsWindow = new FriendsWindow { DataContext = Community };
         _friendsWindow.Closed += (_, _) => _friendsWindow = null;
         if (App.MainWindow is { } friendsOwner) _friendsWindow.Show(friendsOwner);
         else _friendsWindow.Show();
     }
 
     [RelayCommand]
-    private Task OpenAdmin() => OpenAdminAsync(0);
+    private Task OpenAdmin() => OpenAdminAsync();
 
     AdminWindow? _adminWindow;
 
-    public async Task OpenAdminAsync(long ticketId)
+    public async Task OpenAdminAsync(long ticketId = 0, bool reports = false)
     {
         if (_adminWindow != null)
         {
             if (ticketId > 0) _adminWindow.ShowTicket(ticketId);
+            if (reports) _adminWindow.ShowReports();
             _adminWindow.Activate();
             return;
         }
         var owner = App.ActiveWindow ?? App.MainWindow;
         if (owner == null || !Social.IsAdmin) return;
-        var window = new AdminWindow(Social.SocialAccount?.SocialToken);
+        var window = new AdminWindow(Social);
         _adminWindow = window;
         window.Closed += (_, _) =>
         {
             if (_adminWindow == window) _adminWindow = null;
         };
         if (ticketId > 0) window.ShowTicket(ticketId);
+        if (reports) window.ShowReports();
         await window.ShowDialog(owner);
     }
 
@@ -319,7 +336,8 @@ public partial class MainWindowViewModel : ViewModelBase
         foreach (var folder in LauncherSettings.Current.Folders)
             if (!string.IsNullOrWhiteSpace(folder) && !byGroup.ContainsKey(folder)) byGroup[folder] = [];
         foreach (var g in byGroup.OrderBy(g => g.Key == "" ? 0 : 1).ThenBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase))
-            Groups.Add(new InstanceGroupViewModel(g.Key, g.Value.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase), !collapsed.Contains(g.Key)));
+            Groups.Add(new InstanceGroupViewModel(g.Key, g.Value.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase), !collapsed.Contains(g.Key)) { ShowHeader = g.Key != "" || byGroup.Count > 1 });
+        ApplyPackSearch();
         var ordered = _instances.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         if (!ordered.SequenceEqual(InstanceList))
         {
@@ -333,10 +351,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public void Select(InstanceViewModel vm) => Selected = vm;
 
-    [RelayCommand]
-    private async Task AddInstance()
+    [RelayCommand] private Task AddInstance() => ShowNewInstanceAsync(0);
+    [RelayCommand] private Task ImportPack() => ShowNewInstanceAsync(1);
+
+    async Task ShowNewInstanceAsync(int page)
     {
-        var vm = new NewInstanceViewModel(AllGroupNames);
+        var vm = new NewInstanceViewModel(AllGroupNames) { PageIndex = page };
         var window = new NewInstanceWindow { DataContext = vm };
         var result = await window.ShowDialog<NewInstanceResult?>(App.MainWindow!);
         if (result == null) return;
@@ -351,6 +371,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand] private Task LaunchSelected() => Selected != null ? LaunchAsync(Selected) : Task.CompletedTask;
     [RelayCommand] private void StopSelected() { if (Selected != null) Stop(Selected); }
     [RelayCommand] private void EditSelected() { if (Selected != null) OpenInstanceWindow(Selected, InstancePage.Settings); }
+    [RelayCommand] private void ModsSelected() { if (Selected != null) OpenInstanceWindow(Selected, InstancePage.Mods); }
     [RelayCommand] private void ConsoleSelected() { if (Selected != null) OpenInstanceWindow(Selected, InstancePage.Log); }
     [RelayCommand] private void FolderSelected() { if (Selected != null) Dialogs.OpenPath(Selected.Instance.GameDir); }
     [RelayCommand] private Task CopySelected() => Selected != null ? CopyAsync(Selected) : Task.CompletedTask;
@@ -526,6 +547,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public void OnGameExited(InstanceViewModel vm, int code)
     {
         Social.OnGameStateChanged(vm);
+        _ = Community.SendStatsAsync();
         GameExited?.Invoke();
         OnPropertyChanged(nameof(TotalPlaytimeText));
         OnPropertyChanged(nameof(SelectedInfo));

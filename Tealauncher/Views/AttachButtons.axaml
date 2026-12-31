@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.AttachButtons"
+             x:DataType="vm:AttachmentsViewModel">
+  <StackPanel Orientation="Horizontal" Spacing="6">
+    <Button Command="{Binding PickPictureCommand}" ToolTip.Tip="{l:T share_addPicture}">
+      <TextBlock Text="{l:T share_picture}" />
+    </Button>
+    <Button x:Name="PackButton" ToolTip.Tip="{l:T share_addPack}">
+      <TextBlock Text="{l:T share_pack}" />
+      <Button.Flyout>
+        <Flyout Placement="TopEdgeAlignedLeft" Opening="OnPacksOpening">
+          <StackPanel Width="280" Spacing="8">
+            <TextBlock Text="{l:T share_choosePack}" Classes="caption" />
+            <TextBlock Text="{l:T share_noPacks}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Packs.Count}" />
+            <ScrollViewer MaxHeight="300">
+              <ItemsControl ItemsSource="{Binding Packs}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InstanceViewModel">
+                    <Button Classes="section" Padding="8,6" Click="OnPackPicked">
+                      <Grid ColumnDefinitions="Auto,*">
+                        <c:PackPicture Kind="{Binding IconKind}" ImagePath="{Binding IconImagePath}" Stamp="{Binding IconStamp}" Width="34" Height="34" Radius="4" />
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding ShortVersion}" Classes="muted" FontSize="12" />
+                        </StackPanel>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Flyout>
+      </Button.Flyout>
+    </Button>
+  </StackPanel>
+</UserControl>

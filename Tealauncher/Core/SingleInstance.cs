@@ -6,6 +6,8 @@ namespace Tealauncher.Core;
 
 public static class SingleInstance
 {
+    public const string Exit = "exit";
+
     static string PipeName
     {
         get

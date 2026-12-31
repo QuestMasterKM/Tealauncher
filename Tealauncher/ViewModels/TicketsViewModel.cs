@@ -441,19 +441,7 @@ public partial class TicketsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task OpenImage(Bitmap image)
-    {
-        var owner = App.ActiveWindow ?? App.MainWindow;
-        if (owner == null) return;
-        await new Avalonia.Controls.Window
-        {
-            Title = Loc.T("ticket_image"),
-            Width = Math.Min(1200, image.Size.Width + 40),
-            Height = Math.Min(860, image.Size.Height + 60),
-            WindowStartupLocation = Avalonia.Controls.WindowStartupLocation.CenterOwner,
-            Content = new Avalonia.Controls.Image { Source = image, Stretch = Stretch.Uniform, Margin = new Avalonia.Thickness(10) }
-        }.ShowDialog(owner);
-    }
+    private Task OpenImage(Bitmap image) => Dialogs.ShowImage(image);
 
     [RelayCommand]
     private void Login() => _main?.OpenAccountsCommand.Execute(null);

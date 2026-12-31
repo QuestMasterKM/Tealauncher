@@ -24,6 +24,7 @@ public partial class App : Application
     {
         AppPaths.EnsureCreated();
         Services.OverlayHost.Init();
+        TextCaret.Register();
         LauncherSettings.Load();
         Loc.Instance.SetLanguage(LauncherSettings.Current.Language);
         ApplyAppearance();
@@ -35,10 +36,16 @@ public partial class App : Application
             base.OnFrameworkInitializationCompleted();
             return;
         }
-        if (OperatingSystem.IsWindows()) Core.Install.Installer.RefreshRegisteredVersion();
+        if (OperatingSystem.IsWindows())
+        {
+            Core.Install.Installer.RefreshRegisteredVersion();
+            Core.Install.Autostart.Refresh();
+        }
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var vm = new MainWindowViewModel();
+            _desktop = desktop;
+            _vm = vm;
             if (!LauncherSettings.Current.FirstRunDone && Program.LaunchFolder == null)
             {
                 var wizardVm = new FirstRunViewModel(vm);
@@ -56,6 +63,10 @@ public partial class App : Application
             {
                 StartSilent(desktop, vm, folder);
             }
+            else if (Program.TrayMode && Terms.Accepted)
+            {
+                StartInTray(desktop, vm);
+            }
             else
             {
                 ShowMain(desktop, vm);
@@ -67,15 +78,29 @@ public partial class App : Application
     }
 
     static bool _mainShown;
+    static bool _resident;
+    static bool _exiting;
+    static DateTime _updateChecked;
     static TrayIcon? _tray;
+    static IClassicDesktopStyleApplicationLifetime? _desktop;
+    static MainWindowViewModel? _vm;
+
+    static bool KeepInTray => OperatingSystem.IsWindows() && LauncherSettings.Current.CloseToTray;
+
+    public static MainWindow? OnScreen => MainWindow is MainWindow { IsVisible: true } main && main.WindowState != WindowState.Minimized ? main : null;
 
     static void OnRemoteMessage(IClassicDesktopStyleApplicationLifetime desktop, MainWindowViewModel vm, string message)
     {
         if (message.StartsWith("launch\n", StringComparison.Ordinal))
         {
             var folder = message[7..].Trim();
-            if (_mainShown) vm.LaunchByFolder(folder);
+            if (MainWindow is { IsVisible: true }) vm.LaunchByFolder(folder);
             else _ = SilentLaunchAsync(desktop, vm, folder);
+            return;
+        }
+        if (message == SingleInstance.Exit)
+        {
+            if (MainWindow is { IsVisible: false }) _ = ExitAsync();
             return;
         }
         RevealMain(desktop, vm);
@@ -85,22 +110,81 @@ public partial class App : Application
     {
         desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         MainWindow = CreateMain(desktop, vm);
-        _tray = new TrayIcon
-        {
-            Icon = new WindowIcon(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Tealauncher/Assets/icon.ico"))),
-            ToolTipText = AppInfo.Name,
-            Menu = new NativeMenu()
-        };
-        var open = new NativeMenuItem(Loc.T("tray_open"));
-        open.Click += (_, _) => RevealMain(desktop, vm);
-        var exit = new NativeMenuItem(Loc.T("tray_exit"));
-        exit.Click += (_, _) => desktop.Shutdown();
-        _tray.Menu.Items.Add(open);
-        _tray.Menu.Items.Add(exit);
-        _tray.Clicked += (_, _) => RevealMain(desktop, vm);
-        TrayIcon.SetIcons(Current!, [_tray]);
+        ShowTray(true);
         vm.GameExited += () => ShutdownIfIdle(desktop, vm);
         _ = SilentLaunchAsync(desktop, vm, folder);
+    }
+
+    static void StartInTray(IClassicDesktopStyleApplicationLifetime desktop, MainWindowViewModel vm)
+    {
+        desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        _resident = true;
+        MainWindow = CreateMain(desktop, vm);
+        ShowTray(true);
+        Core.Update.Updater.CleanupOld();
+        _ = ConnectAsync(vm);
+    }
+
+    static async Task ConnectAsync(MainWindowViewModel vm)
+    {
+        await Core.Social.SocialApi.SelectServerAsync();
+        NotificationCenter.Instance.Start(vm);
+    }
+
+    public static void RefreshTray() => ShowTray(KeepInTray);
+
+    static void ShowTray(bool visible)
+    {
+        if (_tray == null)
+        {
+            if (!visible) return;
+            var open = new NativeMenuItem(Loc.T("tray_open"));
+            open.Click += (_, _) => Reveal();
+            var exit = new NativeMenuItem(Loc.T("tray_exit"));
+            exit.Click += (_, _) => _ = ExitAsync();
+            _tray = new TrayIcon
+            {
+                Icon = new WindowIcon(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Tealauncher/Assets/icon.ico"))),
+                ToolTipText = AppInfo.Name,
+                Menu = new NativeMenu { Items = { open, exit } }
+            };
+            _tray.Clicked += (_, _) => Reveal();
+            Loc.Instance.LanguageChanged += () =>
+            {
+                open.Header = Loc.T("tray_open");
+                exit.Header = Loc.T("tray_exit");
+            };
+            TrayIcon.SetIcons(Current!, [_tray]);
+        }
+        _tray.IsVisible = visible;
+    }
+
+    static async Task ExitAsync()
+    {
+        if (_exiting || _desktop == null || _vm == null) return;
+        _exiting = true;
+        await StopServersAsync(_vm);
+        _desktop.Shutdown();
+    }
+
+    static async Task StopServersAsync(MainWindowViewModel vm)
+    {
+        var running = vm.Servers.Where(s => s.State != ServerState.Stopped).ToList();
+        await Task.WhenAll(running.Select(s => s.StopCommand.ExecuteAsync(null)));
+        for (var i = 0; i < 450 && running.Any(s => s.State != ServerState.Stopped); i++) await Task.Delay(100);
+    }
+
+    static void HideToTray(IClassicDesktopStyleApplicationLifetime desktop, Window window)
+    {
+        foreach (var owned in window.OwnedWindows.ToList()) owned.Close();
+        if (window.OwnedWindows.Count > 0) return;
+        desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        ShowTray(true);
+        window.Hide();
+        if (LauncherSettings.Current.TrayHintShown) return;
+        LauncherSettings.Current.TrayHintShown = true;
+        LauncherSettings.Save();
+        NotificationCenter.Hint(Loc.T("tray_hintTitle"), Loc.T("tray_hintText"));
     }
 
     static async Task SilentLaunchAsync(IClassicDesktopStyleApplicationLifetime desktop, MainWindowViewModel vm, string folder)
@@ -140,22 +224,27 @@ public partial class App : Application
 
     static void ShutdownIfIdle(IClassicDesktopStyleApplicationLifetime desktop, MainWindowViewModel vm)
     {
-        if (_mainShown) return;
+        if (_mainShown || _resident) return;
         if (vm.Instances.Any(i => i.IsBusy) || vm.Servers.Any(s => s.State != ServerState.Stopped)) return;
         desktop.Shutdown();
     }
 
+    public static Window? Reveal()
+    {
+        if (_desktop != null && _vm != null) RevealMain(_desktop, _vm);
+        return MainWindow;
+    }
+
     static void RevealMain(IClassicDesktopStyleApplicationLifetime desktop, MainWindowViewModel vm)
     {
-        if (MainWindow == null) return;
-        if (!_mainShown)
+        if (MainWindow == null || _exiting) return;
+        if (!MainWindow.IsVisible)
         {
             _mainShown = true;
             desktop.MainWindow = MainWindow;
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
             MainWindow.Show();
-            if (_tray != null) _tray.IsVisible = false;
-            return;
+            RefreshTray();
         }
         if (MainWindow.WindowState == WindowState.Minimized) MainWindow.WindowState = WindowState.Normal;
         MainWindow.Activate();
@@ -167,18 +256,25 @@ public partial class App : Application
         var stopping = false;
         window.Closing += async (sender, e) =>
         {
-            var running = vm.Servers.Where(s => s.State != ServerState.Stopped).ToList();
-            if (running.Count == 0 || stopping) return;
+            if (KeepInTray && !stopping && e.CloseReason is not (WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown))
+            {
+                e.Cancel = true;
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => HideToTray(desktop, window));
+                return;
+            }
+            if (stopping || vm.Servers.All(s => s.State == ServerState.Stopped)) return;
             e.Cancel = true;
             stopping = true;
-            await Task.WhenAll(running.Select(s => s.StopCommand.ExecuteAsync(null)));
-            for (var i = 0; i < 450 && running.Any(s => s.State != ServerState.Stopped); i++) await Task.Delay(100);
+            await StopServersAsync(vm);
             ((Window)sender!).Close();
         };
         WindowPlacer.Attach(window);
         window.Opened += (_, _) =>
         {
-            if (FileGuard.Restored.Count > 0)
+            if (DateTime.UtcNow - _updateChecked < TimeSpan.FromHours(3)) return;
+            var first = _updateChecked == default;
+            _updateChecked = DateTime.UtcNow;
+            if (first && FileGuard.Restored.Count > 0)
                 _ = Dialogs.Info(Loc.T("guard_title"), Loc.T("guard_text", string.Join(", ", FileGuard.Restored.Distinct())));
             _ = CheckForUpdateAsync(desktop, vm);
         };
@@ -190,6 +286,7 @@ public partial class App : Application
         MainWindow = CreateMain(desktop, vm);
         desktop.MainWindow = MainWindow;
         _mainShown = true;
+        RefreshTray();
         if (Program.LaunchFolder is { } folder)
             MainWindow.Opened += (_, _) => vm.LaunchByFolder(folder);
         MainWindow.Show();
@@ -262,5 +359,6 @@ public partial class App : Application
     }
 
     public static Window? ActiveWindow =>
-        (Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.FirstOrDefault(w => w.IsActive) ?? MainWindow;
+        (Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.FirstOrDefault(w => w.IsActive && w is not DesktopNotifications)
+        ?? (MainWindow is { IsVisible: true } ? MainWindow : null);
 }

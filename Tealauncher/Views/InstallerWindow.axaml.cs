@@ -16,7 +16,11 @@ public partial class InstallerWindow : Window
     public InstallerWindow()
     {
         InitializeComponent();
-        if (OperatingSystem.IsWindows()) FolderBox.Text = Installer.InstalledDir ?? Installer.DefaultDir;
+        if (OperatingSystem.IsWindows())
+        {
+            FolderBox.Text = Installer.InstalledDir ?? Installer.DefaultDir;
+            AutostartCheck.IsChecked = Installer.InstalledDir == null || Autostart.IsEnabled;
+        }
         ApplyTexts();
         Closing += (_, e) =>
         {
@@ -33,6 +37,7 @@ public partial class InstallerWindow : Window
         BrowseButton.Content = Loc.T("setup_browse");
         DesktopCheck.Content = Loc.T("setup_desktop");
         StartMenuCheck.Content = Loc.T("setup_startMenu");
+        AutostartCheck.Content = Loc.T("settings_autostart");
         LaunchCheck.Content = Loc.T("setup_launch");
         TermsCheck.Content = Loc.T("setup_termsAccept");
         TermsLinkText.Text = Loc.T("terms_title");
@@ -82,20 +87,23 @@ public partial class InstallerWindow : Window
             return;
         }
         if (!Path.GetFileName(dir.TrimEnd('\\', '/')).Equals("Tealauncher", StringComparison.OrdinalIgnoreCase)) dir = Path.Combine(dir, "Tealauncher");
-        if (Installer.IsRunningFrom(dir))
-        {
-            ShowError(Loc.T("setup_closeLauncher"));
-            return;
-        }
         _busy = true;
         InstallButton.IsEnabled = false;
         CancelButton.IsEnabled = false;
         StatusText.IsVisible = false;
+        if (!await Installer.CloseRunningAsync(dir))
+        {
+            _busy = false;
+            InstallButton.IsEnabled = TermsCheck.IsChecked == true;
+            CancelButton.IsEnabled = true;
+            ShowError(Loc.T("setup_closeLauncher"));
+            return;
+        }
         Progress.IsVisible = true;
         try
         {
             var progress = new Progress<double>(p => Dispatcher.UIThread.Post(() => Progress.Value = p));
-            _installedExe = await Installer.InstallAsync(dir, DesktopCheck.IsChecked == true, StartMenuCheck.IsChecked == true, progress);
+            _installedExe = await Installer.InstallAsync(dir, DesktopCheck.IsChecked == true, StartMenuCheck.IsChecked == true, AutostartCheck.IsChecked == true, progress);
             LauncherSettings.Current.AcceptedTermsVersion = Terms.Version;
             LauncherSettings.Save();
             SetupPage.IsVisible = false;

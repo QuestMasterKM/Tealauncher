@@ -4,7 +4,7 @@
         x:Class="Tealauncher.Views.InstallerWindow"
         Title="Tealauncher"
         Icon="avares://Tealauncher/Assets/icon.ico"
-        Width="620" Height="500" CanResize="False"
+        Width="620" Height="532" CanResize="False"
         WindowStartupLocation="CenterScreen">
   <Panel>
     <Border>
@@ -40,6 +40,7 @@
           </Grid>
           <CheckBox x:Name="DesktopCheck" IsChecked="True" Foreground="#DDEBE2" />
           <CheckBox x:Name="StartMenuCheck" IsChecked="True" Foreground="#DDEBE2" />
+          <CheckBox x:Name="AutostartCheck" IsChecked="True" Foreground="#DDEBE2" />
           <CheckBox x:Name="LaunchCheck" IsChecked="True" Foreground="#DDEBE2" />
         </StackPanel>
       </Border>

@@ -12,7 +12,7 @@
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <AssemblyName>Tealauncher</AssemblyName>
     <RootNamespace>Tealauncher</RootNamespace>
-    <Version>0.5.6</Version>
+    <Version>0.6.0</Version>
     <Product>Tealauncher</Product>
     <Company>Tealauncher</Company>
     <Authors>QuestMasterKM</Authors>

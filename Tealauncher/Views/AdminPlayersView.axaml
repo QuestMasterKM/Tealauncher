@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:v="using:Tealauncher.Views"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             x:Class="Tealauncher.Views.AdminPlayersView"
+             x:DataType="vm:AdminPlayersViewModel">
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10">
+      <TextBox Text="{Binding Search}" Watermark="{l:T players_search}" MaxLength="16" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="10,0">
+        <Button Classes="section" Classes.on="{Binding ShowsAll}" Content="{l:T players_all}" Command="{Binding ShowCommand}" CommandParameter="all" />
+        <Button Classes="section" Classes.on="{Binding ShowsOnline}" Content="{l:T players_online}" Command="{Binding ShowCommand}" CommandParameter="online" />
+        <Button Classes="section" Classes.on="{Binding ShowsPunished}" Content="{l:T players_punished}" Command="{Binding ShowCommand}" CommandParameter="punished" />
+      </StackPanel>
+      <Button Grid.Column="2" Content="{l:T feed_refresh}" Command="{Binding RefreshCommand}" />
+    </Grid>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <Panel>
+      <TextBlock Text="{l:T players_empty}" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsEmpty}" />
+      <ScrollViewer>
+        <StackPanel Margin="0,0,12,0">
+          <ItemsControl ItemsSource="{Binding Players}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AdminPlayerViewModel">
+                <Border Classes="panel" Padding="12" Margin="0,0,0,6">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <c:PlayerFace Username="{Binding Username}" Width="42" Height="42" VerticalAlignment="Top" />
+                      <StackPanel Grid.Column="1" Margin="14,0,10,0" Spacing="2" VerticalAlignment="Center">
+                        <WrapPanel>
+                          <TextBlock Text="{Binding Username}" FontWeight="SemiBold" Margin="0,0,8,0" />
+                          <TextBlock Text="{l:T players_admin}" Foreground="{DynamicResource AccentBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" IsVisible="{Binding IsAdmin}" />
+                          <TextBlock Text="{Binding Status}" Foreground="{DynamicResource SuccessBrush}" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding Online}" />
+                          <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding Offline}" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Details}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding BanText}" Foreground="{DynamicResource DangerBrush}" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding IsBanned}" />
+                        <TextBlock Text="{Binding MuteText}" Foreground="{DynamicResource WarningBrush}" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding IsMuted}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Button Content="{l:T players_page}" Command="{Binding OpenPageCommand}" />
+                        <Button Content="{l:T penalty_mute}" Command="{Binding Penalty.OpenCommand}" CommandParameter="mute" IsVisible="{Binding CanMute}" />
+                        <Button Content="{l:T penalty_unmute}" Command="{Binding ForgiveCommand}" CommandParameter="mute" IsVisible="{Binding IsMuted}" />
+                        <Button Content="{l:T penalty_ban}" Command="{Binding Penalty.OpenCommand}" CommandParameter="ban" IsVisible="{Binding CanBan}" />
+                        <Button Content="{l:T penalty_unban}" Command="{Binding ForgiveCommand}" CommandParameter="ban" IsVisible="{Binding IsBanned}" />
+                      </StackPanel>
+                    </Grid>
+                    <v:PenaltyForm DataContext="{Binding Penalty}" IsVisible="{Binding IsShown}" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button HorizontalAlignment="Center" Margin="0,6" Content="{l:T feed_loadMore}" Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMore}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             xmlns:b="using:Tealauncher.Views.Blocks"
+             x:Class="Tealauncher.Views.Blocks.MenuBlock"
+             x:DataType="vm:MainWindowViewModel">
+  <Grid ColumnDefinitions="Auto,Auto,*,Auto" Height="46">
+    <Image x:Name="Logo" Width="30" Height="30" Margin="12,0,10,0" />
+    <StackPanel Grid.Column="1" Orientation="Horizontal">
+      <Button Classes="nav" Classes.on="{Binding !CommunityOpen}" Command="{Binding ShowPacksCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:AppIcon Kind="Layers" />
+          <TextBlock Text="{l:T packs_title}" />
+        </StackPanel>
+      </Button>
+      <Button Classes="nav" Classes.on="{Binding CommunityOpen}" Command="{Binding OpenFriendsCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:AppIcon Kind="Friends" />
+          <TextBlock Text="{l:T community_title}" />
+          <Border Classes="count" IsVisible="{Binding Social.TotalUnread}">
+            <TextBlock Text="{Binding Social.TotalUnread}" />
+          </Border>
+        </StackPanel>
+      </Button>
+      <Button Classes="nav" Command="{Binding ModsSelectedCommand}" IsEnabled="{Binding HasSelection}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:AppIcon Kind="Puzzle" />
+          <TextBlock Text="{l:T page_mods}" />
+        </StackPanel>
+      </Button>
+      <Button Classes="nav" Command="{Binding OpenSkinsCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:AppIcon Kind="Skin" />
+          <TextBlock Text="{l:T main_skins}" />
+        </StackPanel>
+      </Button>
+      <Button Classes="nav" Command="{Binding OpenServersCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:AppIcon Kind="Server" />
+          <TextBlock Text="{l:T main_servers}" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+    <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="0,0,8,0">
+      <Button Classes="nav" x:Name="BellButton">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ContentControl x:Name="BellHost" VerticalAlignment="Center" />
+          <TextBlock Classes="wideonly" Text="{l:T main_notifications}" />
+        </StackPanel>
+      </Button>
+      <Button Classes="nav" Command="{Binding OpenAdminCommand}" IsVisible="{Binding Social.IsAdmin}">
+        <TextBlock Text="{l:T main_admin}" />
+      </Button>
+      <Button Classes="nav" Command="{Binding AboutCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:AppIcon Kind="Help" />
+          <TextBlock Classes="wideonly" Text="{l:T main_help}" />
+        </StackPanel>
+      </Button>
+      <Button Classes="nav" Command="{Binding OpenSettingsCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:AppIcon Kind="Settings" />
+          <TextBlock Classes="wideonly" Text="{l:T main_settings}" />
+        </StackPanel>
+      </Button>
+      <b:AccountBlock VerticalAlignment="Center" />
+    </StackPanel>
+  </Grid>
+</UserControl>

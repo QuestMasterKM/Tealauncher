@@ -11,8 +11,8 @@ public sealed class LauncherSettings
     public List<string> CollapsedGroups { get; set; } = [];
     public string? CurseForgeApiKey { get; set; }
     public int AcceptedTermsVersion { get; set; }
-    public string ThemeId { get; set; } = "dark";
-    public string LayoutId { get; set; } = "prism";
+    public string ThemeId { get; set; } = "main";
+    public string LayoutId { get; set; } = "main";
     public string IconStyle { get; set; } = "color";
     public bool FirstRunDone { get; set; }
     public string WorldJoinMode { get; set; } = "friends";
@@ -24,6 +24,8 @@ public sealed class LauncherSettings
     public bool ProxyGame { get; set; }
     public bool OverlayWindows { get; set; } = true;
     public bool NotificationSound { get; set; } = true;
+    public bool CloseToTray { get; set; } = true;
+    public bool TrayHintShown { get; set; }
     public long LastNewsId { get; set; }
     public WindowPlacement? MainWindowPlacement { get; set; }
     public List<string> Folders { get; set; } = [];

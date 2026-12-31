@@ -24,7 +24,7 @@ public static class PrismImporter
 {
     static readonly Dictionary<string, string> BuiltInIcons = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["grass"] = "grass", ["default"] = "grass", ["dirt"] = "dirt", ["stone"] = "stone", ["planks"] = "planks",
+        ["grass"] = "grass", ["default"] = "dirt", ["dirt"] = "dirt", ["stone"] = "stone", ["planks"] = "planks",
         ["chest"] = "chest", ["diamond"] = "diamond", ["tnt"] = "tnt", ["gold"] = "diamond", ["iron"] = "stone",
         ["netherstar"] = "diamond", ["enderpearl"] = "obsidian", ["skeleton"] = "stone", ["creeper"] = "grass"
     };
@@ -127,7 +127,7 @@ public static class PrismImporter
         var iconKind = "grass";
         if (BuiltInIcons.TryGetValue(iconKey, out var kind) || iconKey == "")
         {
-            iconKind = kind ?? "grass";
+            iconKind = kind ?? "dirt";
             iconFile = FindImage(dir, "icon");
         }
         else

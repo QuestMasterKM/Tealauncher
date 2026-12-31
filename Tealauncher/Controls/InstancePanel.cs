@@ -21,6 +21,15 @@ public static class InstancePanel
 
     const double DragThreshold = 6;
 
+    static ContextMenu? _openMenu;
+
+    public static void TrackMenu(ContextMenu? menu)
+    {
+        var previous = _openMenu;
+        _openMenu = menu;
+        if (previous != null && previous != menu) previous.Close();
+    }
+
     sealed class State
     {
         public Point Start;
@@ -101,6 +110,7 @@ public static class InstancePanel
     static void OnPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Panel panel || panel.GetValue(StateProperty) is not { } state || MainOf(panel) is not { } main) return;
+        TrackMenu(null);
         var point = e.GetCurrentPoint(panel);
         var item = ItemControl(panel, e.Source)?.DataContext as InstanceViewModel;
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
@@ -389,6 +399,7 @@ public static class InstancePanel
             menu.Items.Add(new Separator());
             foreach (var extra in SelectionItems(main)) menu.Items.Add(extra);
         }
+        TrackMenu(menu);
         menu.Open(panel);
     }
 

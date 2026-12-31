@@ -125,9 +125,9 @@ public partial class AppearanceViewModel : ViewModelBase
         if (SelectedLayout is not { Definition.BuiltIn: false } layout) return;
         if (!await Dialogs.Confirm(Loc.T("dialog_deleteTitle"), Loc.T("appearance_deleteLayout", layout.Name))) return;
         LayoutManager.DeleteCustom(layout.Definition);
-        LauncherSettings.Current.LayoutId = "prism";
+        LauncherSettings.Current.LayoutId = "main";
         LauncherSettings.Save();
-        LayoutManager.Apply(LayoutManager.Find("prism"));
+        LayoutManager.Apply(LayoutManager.Find("main"));
         Reload();
     }
 
@@ -137,9 +137,9 @@ public partial class AppearanceViewModel : ViewModelBase
         if (SelectedTheme is not { Definition.BuiltIn: false } theme) return;
         if (!await Dialogs.Confirm(Loc.T("dialog_deleteTitle"), Loc.T("appearance_deleteTheme", theme.Name))) return;
         ThemeManager.DeleteCustom(theme.Definition);
-        LauncherSettings.Current.ThemeId = "dark";
+        LauncherSettings.Current.ThemeId = "main";
         LauncherSettings.Save();
-        ThemeManager.Apply(ThemeManager.Find("dark"));
+        ThemeManager.Apply(ThemeManager.Find("main"));
         Reload();
     }
 }

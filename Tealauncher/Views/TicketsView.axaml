@@ -141,11 +141,11 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
-              <Button VerticalAlignment="Stretch" ToolTip.Tip="{l:T ticket_attach}" Command="{Binding AttachReplyCommand}">
+              <Button VerticalAlignment="Bottom" Height="{Binding #SendButton.Bounds.Height}" ToolTip.Tip="{l:T ticket_attach}" Command="{Binding AttachReplyCommand}">
                 <c:AppIcon Kind="Image" Width="16" Height="16" />
               </Button>
-              <TextBox Grid.Column="1" Text="{Binding ReplyText}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" MaxLength="4000" Watermark="{l:T ticket_replyWatermark}" />
-              <Button Grid.Column="2" Classes="accent" VerticalAlignment="Stretch" Content="{l:T ticket_reply}" Command="{Binding ReplyCommand}" />
+              <TextBox x:Name="ReplyBox" Grid.Column="1" Text="{Binding ReplyText}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" MaxLength="4000" Watermark="{l:T ticket_replyWatermark}" />
+              <Button x:Name="SendButton" Grid.Column="2" Classes="accent" VerticalAlignment="Bottom" Content="{l:T ticket_reply}" Command="{Binding ReplyCommand}" />
             </Grid>
             <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
           </StackPanel>

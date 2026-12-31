@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tealauncher.ViewModels"
+             xmlns:l="using:Tealauncher"
+             xmlns:c="using:Tealauncher.Controls"
+             xmlns:b="using:Tealauncher.Views.Blocks"
+             x:Class="Tealauncher.Views.Blocks.PacksBlock"
+             x:DataType="vm:MainWindowViewModel">
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="24,14,24,4">
+      <StackPanel x:Name="TopButtons" Orientation="Horizontal" Spacing="8">
+        <Button Classes="accent" Content="{l:T packs_new}" Command="{Binding AddInstanceCommand}" />
+        <Button Content="{l:T packs_import}">
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="{l:T packs_importFile}" Command="{Binding ImportPackCommand}" />
+              <MenuItem Header="{l:T prism_action}" Command="{Binding OpenPrismImportCommand}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Button Content="{l:T packs_newGroup}" Command="{Binding CreateFolderCommand}" />
+        <Button x:Name="FoldersButton" Content="{l:T main_folders}" />
+      </StackPanel>
+      <TextBox x:Name="SearchBox" Grid.Column="2" Width="230" MinWidth="0" Watermark="{l:T packs_search}" Text="{Binding PackSearch}" />
+    </Grid>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Padding="24,8" IsVisible="{Binding IsBusy}">
+      <DockPanel>
+        <ProgressBar DockPanel.Dock="Left" Width="200" Minimum="0" Maximum="100" Value="{Binding Progress}" IsIndeterminate="{Binding IsProgressIndeterminate}" VerticalAlignment="Center" Margin="0,0,12,0" />
+        <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+    <Panel c:InstancePanel.Enabled="True">
+      <ScrollViewer>
+        <StackPanel Margin="18,2,18,18">
+          <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InstanceGroupViewModel">
+                <Expander Classes="packs" Classes.drop="{Binding IsDropTarget}" Classes.single="{Binding !ShowHeader}" IsExpanded="{Binding IsOpen}" IsVisible="{Binding HasMatches}">
+                  <Expander.Header>
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Items.Count}" Classes="muted" FontWeight="Normal" />
+                    </StackPanel>
+                  </Expander.Header>
+                  <Panel>
+                    <TextBlock Text="{l:T packs_emptyGroup}" Classes="muted" Margin="6,8" IsVisible="{Binding IsEmpty}" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <c:TileGrid TileWidth="156" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.Styles>
+                        <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:InstanceViewModel">
+                          <Setter Property="IsVisible" Value="{Binding IsMatch}" />
+                        </Style>
+                      </ItemsControl.Styles>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:InstanceViewModel">
+                          <Button Classes="pack" Classes.selected="{Binding IsSelected}" c:InstanceMenu.Enabled="True" ToolTip.Tip="{Binding Name}" ToolTip.ShowDelay="900">
+                            <StackPanel>
+                              <Border Classes="picture">
+                                <Panel>
+                                  <c:PackPicture Kind="{Binding IconKind}" ImagePath="{Binding IconImagePath}" Stamp="{Binding IconStamp}" />
+                                  <Border Classes="mark" Background="{DynamicResource SuccessBrush}" IsVisible="{Binding IsRunning}">
+                                    <TextBlock Text="{l:T packs_running}" />
+                                  </Border>
+                                  <Border Classes="mark" Background="{DynamicResource WarningBrush}" IsVisible="{Binding IsPreparing}">
+                                    <TextBlock Text="{l:T packs_starting}" />
+                                  </Border>
+                                </Panel>
+                              </Border>
+                              <TextBlock Text="{Binding Name}" FontSize="14" Margin="5,4,5,0" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding ShortVersion}" Classes="muted" FontSize="12" Margin="5,1,5,0" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Panel>
+                </Expander>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <b:ArchiveSection Margin="0,8,0,0" />
+        </StackPanel>
+      </ScrollViewer>
+      <TextBlock Text="{l:T packs_notFound}" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding NothingFound}" />
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" IsVisible="{Binding !InstanceList.Count}">
+        <TextBlock Text="{l:T packs_empty}" Classes="muted" HorizontalAlignment="Center" />
+        <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding AddInstanceCommand}" Content="{l:T packs_new}" />
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

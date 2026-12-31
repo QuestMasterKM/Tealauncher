@@ -73,7 +73,6 @@ public sealed class BlockIcon : Control
     {
         var size = Math.Min(Bounds.Width, Bounds.Height);
         if (size <= 0) return;
-        var px = size / 8;
         var ox = (Bounds.Width - size) / 2;
         var oy = (Bounds.Height - size) / 2;
         var kind = Kind ?? "grass";
@@ -82,13 +81,9 @@ public sealed class BlockIcon : Control
         {
             context.DrawImage(image, new Rect(ox, oy, size, size));
         }
-        else if (kind is "grass" or "custom" || !Kinds.Contains(kind))
-        {
-            DrawGrass(context, ox, oy, px);
-        }
         else
         {
-            DrawPattern(context, kind, ox, oy, px);
+            DrawBlock(context, kind, new Rect(ox, oy, size, size));
         }
 
         if (string.IsNullOrEmpty(Badge)) return;
@@ -98,6 +93,13 @@ public sealed class BlockIcon : Control
         var text = new FormattedText(Badge[..1], CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
             new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold), d * 0.62, Brushes.White);
         context.DrawText(text, new Point(center.X - text.Width / 2, center.Y - text.Height / 2));
+    }
+
+    public static void DrawBlock(DrawingContext context, string? kind, Rect area)
+    {
+        var px = area.Width / 8;
+        if (kind == null || kind == "grass" || !Kinds.Contains(kind)) DrawGrass(context, area.X, area.Y, px);
+        else DrawPattern(context, kind, area.X, area.Y, px);
     }
 
     static void DrawGrass(DrawingContext context, double ox, double oy, double px)

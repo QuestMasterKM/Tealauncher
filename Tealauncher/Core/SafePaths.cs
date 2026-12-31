@@ -11,6 +11,7 @@ public static class SafePaths
     public static string? Combine(string root, string relative)
     {
         if (string.IsNullOrWhiteSpace(relative) || relative.Contains('\0') || relative.Contains(':')) return null;
+        if (relative.Split('/', '\\').Any(s => s != "." && (s.EndsWith('.') || s.EndsWith(' ')))) return null;
         var full = Path.GetFullPath(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar)));
         var rootFull = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
         return full.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase) ? full : null;
