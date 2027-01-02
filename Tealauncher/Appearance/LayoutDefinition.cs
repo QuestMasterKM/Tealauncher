@@ -156,7 +156,7 @@ public static class BuiltInLayouts
             Id = "tlauncher", Name = "layout_tlauncher", DescriptionKey = "layout_tlauncher_desc", BuiltIn = true, SuggestedTheme = "minecraft",
             Zones = new()
             {
-                ["top"] = [B("title"), B("spacer"), B("toolbar", "add", "friends", "skins", "servers", "folders", "appearance", "settings")],
+                ["top"] = [B("title"), B("spacer"), B("toolbar", "add", "friends", "skins", "servers", "folders", "appearance", "settings", "help")],
                 ["center"] = [B("hero")],
                 ["bottom"] = [B("playBar")]
             }
@@ -190,7 +190,7 @@ public static class BuiltInLayouts
             Id = "curseforge", Name = "layout_curseforge", DescriptionKey = "layout_curseforge_desc", BuiltIn = true, SuggestedTheme = "ember",
             Zones = new()
             {
-                ["top"] = [B("title"), B("toolbar", "add", "friends", "skins", "servers", "folders", "settings"), B("spacer"), B("account")],
+                ["top"] = [B("title"), B("toolbar", "add", "friends", "skins", "servers", "folders", "settings", "help"), B("spacer"), B("account")],
                 ["center"] = [B("instanceCards")],
                 ["bottom"] = [B("status")]
             }

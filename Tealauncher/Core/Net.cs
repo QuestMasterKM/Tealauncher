@@ -8,6 +8,8 @@ public sealed record DownloadItem(string Url, string Path, string? Sha1 = null, 
 
 public static class Net
 {
+    static readonly TimeSpan StallTimeout = TimeSpan.FromSeconds(45);
+
     public static readonly HttpClient Client = CreateClient();
 
     static HttpClient CreateClient()
@@ -63,7 +65,7 @@ public static class Net
         return info.Length > 0 || item.Size == 0;
     }
 
-    public static async Task DownloadFileAsync(DownloadItem item, CancellationToken ct = default)
+    public static async Task DownloadFileAsync(DownloadItem item, CancellationToken ct = default, Action<long>? received = null)
     {
         var urls = new List<string>();
         foreach (var raw in new[] { item.Url }.Concat(item.Mirrors ?? []))
@@ -87,6 +89,7 @@ public static class Net
             for (var attempt = 0; attempt < 3; attempt++)
             {
                 ct.ThrowIfCancellationRequested();
+                long got = 0;
                 try
                 {
                     using (var response = await Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
@@ -99,7 +102,11 @@ public static class Net
                         response.EnsureSuccessStatusCode();
                         await using var input = await response.Content.ReadAsStreamAsync(ct);
                         await using var output = File.Create(tmp);
-                        await input.CopyToAsync(output, ct);
+                        await CopyAsync(input, output, ct, n =>
+                        {
+                            got += n;
+                            received?.Invoke(n);
+                        });
                     }
                     if (item.Sha1 != null && !string.Equals(Sha1Of(tmp), item.Sha1, StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException($"SHA1 mismatch: {url}");
@@ -114,12 +121,27 @@ public static class Net
                 catch (Exception e)
                 {
                     last = e;
+                    received?.Invoke(-got);
                     TryDelete(tmp);
                     await Task.Delay(400 * (attempt + 1), ct);
                 }
             }
         }
         throw new IOException($"Download failed: {System.IO.Path.GetFileName(item.Path)} ({last?.Message})", last);
+    }
+
+    static async Task CopyAsync(Stream input, Stream output, CancellationToken ct, Action<int> received)
+    {
+        using var stall = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var buffer = new byte[81920];
+        while (true)
+        {
+            stall.CancelAfter(StallTimeout);
+            var read = await input.ReadAsync(buffer, stall.Token);
+            if (read == 0) return;
+            await output.WriteAsync(buffer.AsMemory(0, read), ct);
+            received(read);
+        }
     }
 
     public static async Task DownloadAllAsync(IEnumerable<DownloadItem> items, IProgressSink sink, string statusText, CancellationToken ct = default)
@@ -132,15 +154,23 @@ public static class Net
         if (todo.Count == 0) return;
 
         var done = 0;
+        long bytes = 0;
+        var total = todo.All(i => i.Size > 0) ? todo.Sum(i => i.Size) : 0;
         sink.Status($"{statusText} (0/{todo.Count})");
         sink.Progress(0);
         await Parallel.ForEachAsync(todo, new ParallelOptions { MaxDegreeOfParallelism = 12, CancellationToken = ct }, async (item, token) =>
         {
-            await DownloadFileAsync(item, token);
+            await DownloadFileAsync(item, token, total == 0 ? null : n =>
+            {
+                var now = Math.Clamp(Interlocked.Add(ref bytes, n), 0, total);
+                sink.Bytes(now, total);
+                sink.Progress((double)now / total);
+            });
             var n = Interlocked.Increment(ref done);
             sink.Status($"{statusText} ({n}/{todo.Count})");
-            sink.Progress((double)n / todo.Count);
+            if (total == 0) sink.Progress((double)n / todo.Count);
         });
+        sink.Bytes(0, 0);
     }
 
     static void TryDelete(string path)

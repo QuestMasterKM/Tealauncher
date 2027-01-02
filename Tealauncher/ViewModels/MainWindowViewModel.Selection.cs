@@ -238,6 +238,8 @@ public partial class MainWindowViewModel
         return name;
     }
 
+    public static string FriendsFolder => LauncherSettings.Current.FriendsFolder ?? Loc.T("sync_group");
+
     public async Task RenameFolderAsync(string key)
     {
         if (string.IsNullOrEmpty(key)) return;
@@ -253,6 +255,7 @@ public partial class MainWindowViewModel
         var folders = LauncherSettings.Current.Folders;
         if (folders.Remove(key) && !folders.Contains(name)) folders.Add(name);
         if (LauncherSettings.Current.CollapsedGroups.Remove(key)) LauncherSettings.Current.CollapsedGroups.Add(name);
+        if (key == FriendsFolder) LauncherSettings.Current.FriendsFolder = name;
         LauncherSettings.Save();
         RebuildGroups();
     }

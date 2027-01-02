@@ -12,7 +12,7 @@
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <AssemblyName>Tealauncher</AssemblyName>
     <RootNamespace>Tealauncher</RootNamespace>
-    <Version>0.6.0</Version>
+    <Version>0.6.0-1</Version>
     <Product>Tealauncher</Product>
     <Company>Tealauncher</Company>
     <Authors>QuestMasterKM</Authors>
@@ -41,6 +41,7 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.22" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.22" />
     <PackageReference Include="Avalonia.Controls.ColorPicker" Version="11.3.22" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="11.3.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
   </ItemGroup>

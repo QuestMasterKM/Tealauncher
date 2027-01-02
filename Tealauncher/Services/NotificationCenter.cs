@@ -199,11 +199,11 @@ public partial class NotificationCenter : ObservableObject
 
     public bool Contains(string key) => Items.Any(i => i.Data.Key == key);
 
-    public void Push(string kind, string key, string title, string text, string? action, Action? onClick = null, IReadOnlyList<NotificationButton>? buttons = null, bool popup = true, bool important = false)
+    public void Push(string kind, string key, string title, string text, string? action, Action? onClick = null, IReadOnlyList<NotificationButton>? buttons = null, bool popup = true, bool important = false, string? sound = null)
     {
         if (!Dispatcher.UIThread.CheckAccess())
         {
-            Dispatcher.UIThread.Post(() => Push(kind, key, title, text, action, onClick, buttons, popup, important));
+            Dispatcher.UIThread.Post(() => Push(kind, key, title, text, action, onClick, buttons, popup, important, sound));
             return;
         }
         var existing = Items.FirstOrDefault(i => i.Data.Key == key);
@@ -223,7 +223,8 @@ public partial class NotificationCenter : ObservableObject
         while (Items.Count > MaxItems) Items.RemoveAt(Items.Count - 1);
         Recount();
         Save();
-        if (LauncherSettings.Current.NotificationSound) Sounds.Play(important);
+        var settings = LauncherSettings.Current;
+        if (settings.NotificationSound && settings.SoundEvents.Contains(sound ?? SoundEvent(kind))) Sounds.Play(important, settings.SoundVolume, Sounds.Custom);
         if (!popup) return;
         Popup(item, () =>
         {
@@ -238,6 +239,12 @@ public partial class NotificationCenter : ObservableObject
             }
         });
     }
+
+    static string SoundEvent(string kind) => kind switch
+    {
+        "ticket" or "friends" or "news" => kind,
+        _ => "game"
+    };
 
     static void Popup(NotificationItem item, Action onClick)
     {
@@ -365,7 +372,7 @@ public partial class NotificationCenter : ObservableObject
                 TicketChanged?.Invoke(ticket);
                 break;
             case "post_comment":
-                Push("friends", "comment:" + m.Str("target"), Loc.T("notif_comment", from), subject, "feed");
+                Push("friends", "comment:" + m.Str("target"), Loc.T("notif_comment", from), subject, "feed", sound: "comment");
                 break;
             case "report_new":
                 Push("ticket", $"report:{m.Str("target")}:{from}", Loc.T("notif_report", from), subject, "reports");
@@ -513,28 +520,59 @@ public static class Sounds
         }
     }
 
-    public static long Length(bool important)
-    {
-        if (!OperatingSystem.IsWindows() || Extract(important ? "important.mp3" : "message.mp3") is not { } path) return -1;
-        var alias = "tl_len";
-        mciSendString("close " + alias, null, 0, IntPtr.Zero);
-        if (mciSendString($"open \"{path}\" type mpegvideo alias {alias}", null, 0, IntPtr.Zero) != 0) return -1;
-        var sb = new System.Text.StringBuilder(64);
-        mciSendString($"status {alias} length", sb, sb.Capacity, IntPtr.Zero);
-        mciSendString("close " + alias, null, 0, IntPtr.Zero);
-        return long.TryParse(sb.ToString(), out var ms) ? ms : -1;
-    }
+    public static readonly string[] Extensions = [".mp3", ".wav"];
 
-    public static void Play(bool important)
+    const int MaxLength = 10000;
+
+    static string Folder => Path.Combine(AppPaths.Root, "sounds");
+
+    public static string? Custom =>
+        LauncherSettings.Current.SoundFile is { Length: > 0 } name && Path.Combine(Folder, Path.GetFileName(name)) is var path && File.Exists(path) ? path : null;
+
+    public static string? Import(string source)
     {
-        if (!OperatingSystem.IsWindows()) return;
         try
         {
-            if (Extract(important ? "important.mp3" : "message.mp3") is not { } path) return;
+            var name = "custom" + Path.GetExtension(source).ToLowerInvariant();
+            var target = Path.Combine(Folder, name);
+            Directory.CreateDirectory(Folder);
+            Stop();
+            if (!string.Equals(Path.GetFullPath(source), target, StringComparison.OrdinalIgnoreCase)) File.Copy(source, target, true);
+            return name;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    public static bool CanPlay(string path)
+    {
+        if (!OperatingSystem.IsWindows() || !Extensions.Contains(Path.GetExtension(path).ToLowerInvariant())) return false;
+        var opened = mciSendString($"open \"{path}\" type mpegvideo alias tl_check", null, 0, IntPtr.Zero) == 0;
+        mciSendString("close tl_check", null, 0, IntPtr.Zero);
+        return opened;
+    }
+
+    static void Stop()
+    {
+        foreach (var alias in new[] { "tl_important", "tl_message" }) mciSendString("close " + alias, null, 0, IntPtr.Zero);
+    }
+
+    public static void Play(bool important, int volume, string? custom = null)
+    {
+        if (!OperatingSystem.IsWindows() || volume <= 0) return;
+        try
+        {
+            if ((custom ?? Extract(important ? "important.mp3" : "message.mp3")) is not { } path) return;
             var alias = important ? "tl_important" : "tl_message";
             mciSendString("close " + alias, null, 0, IntPtr.Zero);
-            if (mciSendString($"open \"{path}\" type mpegvideo alias {alias}", null, 0, IntPtr.Zero) == 0)
-                mciSendString($"play {alias} from 0", null, 0, IntPtr.Zero);
+            if (mciSendString($"open \"{path}\" type mpegvideo alias {alias}", null, 0, IntPtr.Zero) != 0) return;
+            mciSendString($"setaudio {alias} volume to {Math.Clamp(volume, 0, 100) * 10}", null, 0, IntPtr.Zero);
+            var length = new System.Text.StringBuilder(64);
+            mciSendString($"status {alias} length", length, length.Capacity, IntPtr.Zero);
+            var cut = long.TryParse(length.ToString(), out var ms) && ms > MaxLength ? $" to {MaxLength}" : "";
+            mciSendString($"play {alias} from 0{cut}", null, 0, IntPtr.Zero);
         }
         catch (Exception)
         {

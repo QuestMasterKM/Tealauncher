@@ -5,6 +5,7 @@ public interface IProgressSink
     void Status(string text);
     void Progress(double fraction);
     void Log(string line);
+    void Bytes(long done, long total) { }
 }
 
 public sealed class NullSink : IProgressSink

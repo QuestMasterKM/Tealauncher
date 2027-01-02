@@ -85,19 +85,21 @@ public sealed class SocialConnection : IAsyncDisposable
         }
     }
 
-    public async Task SendAsync(JsonObject message)
+    public async Task<bool> SendAsync(JsonObject message)
     {
         if (message.Str("type") == "presence") LastPresence = (JsonObject)message.DeepClone();
         var socket = _socket;
-        if (socket?.State != WebSocketState.Open) return;
+        if (socket?.State != WebSocketState.Open) return false;
         var bytes = Encoding.UTF8.GetBytes(message.ToJsonString());
         await _sendLock.WaitAsync();
         try
         {
             await socket.SendAsync(bytes, WebSocketMessageType.Text, true, _cts.Token);
+            return true;
         }
         catch (Exception)
         {
+            return false;
         }
         finally
         {

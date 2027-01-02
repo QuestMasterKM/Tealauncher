@@ -115,11 +115,11 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public async Task OpenPrismImport()
+    public async Task OpenLauncherImport()
     {
         var owner = App.ActiveWindow ?? App.MainWindow;
         if (owner == null) return;
-        await new PrismImportWindow { DataContext = new PrismImportViewModel(this) }.ShowDialog(owner);
+        await new LauncherImportWindow { DataContext = new LauncherImportViewModel(this) }.ShowDialog(owner);
     }
 
     [RelayCommand] private Task IconSelected() => Selected != null ? ChangeIconAsync(Selected) : Task.CompletedTask;
@@ -453,21 +453,34 @@ public partial class MainWindowViewModel : ViewModelBase
             if (SelectedAccount == null) return;
         }
         var account = SelectedAccount;
-        await EnsureVerifiedNameAsync(account, vm);
+        if (vm.IsBusy) return;
         vm.IsPreparing = true;
         IsBusy = true;
         StatusText = Loc.T("status.preparing");
         if (LauncherSettings.Current.ShowConsoleOnLaunch && !silent) OpenInstanceWindow(vm, InstancePage.Log);
-        vm.AppendLauncherLine(Loc.T("log_launching", vm.Name, account.Name));
 
         var cts = new CancellationTokenSource();
         vm.PrepareCts = cts;
         var sink = new UiProgressSink(this, vm);
         try
         {
+            await EnsureVerifiedNameAsync(account, vm);
+            vm.AppendLauncherLine(Loc.T("log_launching", vm.Name, account.Name));
             var flagged = await Task.Run(() => Core.Security.ModGuard.ScanFolders([vm.Instance.Subfolder("mods")], sink));
             if (flagged.Count > 0 && !await Dialogs.ModThreats(flagged, vm.Name)) throw new OperationCanceledException();
             var bridge = await Task.Run(() => Core.Bridge.TealMod.Sync(vm.Instance)) ? new Core.Bridge.GameBridge() : null;
+            if (LauncherSettings.Current.BackupWorlds)
+            {
+                sink.Status(Loc.T("world_backupWorking"));
+                try
+                {
+                    await Task.Run(() => WorldBackups.CreateDue(vm.Instance.GameDir));
+                }
+                catch (Exception e)
+                {
+                    vm.AppendLauncherLine(Loc.T("world_backupFailed", e.Message), true);
+                }
+            }
             GameSession session;
             try
             {
@@ -487,6 +500,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 Presence.OnLanChanged();
             });
             Social.OnGameStateChanged(vm);
+            session.Begin();
         }
         catch (OperationCanceledException)
         {
@@ -544,7 +558,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public event Action? GameExited;
 
-    public void OnGameExited(InstanceViewModel vm, int code)
+    public void OnGameExited(InstanceViewModel vm, int code, DateTimeOffset started)
     {
         Social.OnGameStateChanged(vm);
         _ = Community.SendStatsAsync();
@@ -554,10 +568,90 @@ public partial class MainWindowViewModel : ViewModelBase
         if (code == 0 && LauncherSettings.Current.CloseConsoleOnExit && _windows.TryGetValue(vm, out var w)) w.Close();
         if (code != 0 && !vm.KilledByUser)
         {
-            var folder = vm.Instance.FolderName;
-            Services.NotificationCenter.Instance.Push("crash", $"crash:{folder}:{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}",
-                Loc.T("notif_crashTitle", vm.Name), Loc.T("notif_crashText", code), "console:" + folder, null,
-                [new Services.NotificationButton(Loc.T("notif_console"), "console:" + folder), new Services.NotificationButton(Loc.T("notif_createTicket"), "crashticket:" + folder)]);
+            if (_explained != started) _ = ReportCrashAsync(vm, code, started);
+        }
+    }
+
+    DateTimeOffset? _explained;
+
+    public async Task OnModsRejectedAsync(InstanceViewModel vm, GameSession session)
+    {
+        await Task.Delay(1500);
+        if (!vm.IsRunning || _explained == session.Started) return;
+        _explained = session.Started;
+        await ReportCrashAsync(vm, 1, session.Started);
+    }
+
+    async Task ReportCrashAsync(InstanceViewModel vm, int code, DateTimeOffset started)
+    {
+        var log = vm.LogText();
+        var reason = await Task.Run(() => CrashReport.Explain(log, vm.Instance.GameDir, started));
+        if (reason != null) vm.AppendLauncherLine(reason.Text, true);
+        var folder = vm.Instance.FolderName;
+        Services.NotificationCenter.Instance.Push("crash", $"crash:{folder}:{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}",
+            Loc.T("notif_crashTitle", vm.Name), reason?.Text ?? Loc.T("notif_crashText", code), "console:" + folder, null,
+            [new Services.NotificationButton(Loc.T("notif_console"), "console:" + folder), new Services.NotificationButton(Loc.T("notif_createTicket"), "crashticket:" + folder)]);
+        if (reason == null || App.OnScreen == null) return;
+        var options = new List<string> { Loc.T("notif_console"), Loc.T("common_close") };
+        if (reason.ModFile != null) options.Insert(0, Loc.T("crash_disableMod"));
+        if (reason.MissingMod != null) options.Insert(0, Loc.T("crash_getMod"));
+        var choice = await Dialogs.Choice(Loc.T("notif_crashTitle", vm.Name), reason.Text, options.ToArray());
+        if (choice < 0) return;
+        if (options[choice] == Loc.T("notif_console")) OpenInstanceWindow(vm, InstancePage.Log);
+        if (options[choice] == Loc.T("crash_getMod")) await GetMissingModAsync(vm, reason.MissingMod!);
+        if (options[choice] != Loc.T("crash_disableMod") || reason.ModFile is not { } mod) return;
+        try
+        {
+            await StopAndWaitAsync(vm);
+            File.Move(mod, mod + ".disabled", true);
+            vm.Refresh();
+            App.OnScreen?.ShowToast(Loc.T("crash_disabled", Path.GetFileName(mod)));
+        }
+        catch (Exception e)
+        {
+            await Dialogs.Error(Loc.T("common_error"), e.Message);
+        }
+    }
+
+    static async Task StopAndWaitAsync(InstanceViewModel vm)
+    {
+        if (!vm.IsRunning) return;
+        vm.KillSession();
+        for (var i = 0; i < 50 && vm.IsRunning; i++) await Task.Delay(100);
+    }
+
+    async Task GetMissingModAsync(InstanceViewModel vm, string id)
+    {
+        try
+        {
+            await StopAndWaitAsync(vm);
+            var (project, plan) = await Task.Run(async () =>
+            {
+                var source = ModrinthSource.Instance;
+                if (await source.GetProjectAsync(id, CancellationToken.None) is not { } found) return (null, new List<PlannedInstall>());
+                var file = (await source.GetFilesAsync(found.Id, ContentKind.Mod, vm.Config.MinecraftVersion, vm.Config.Loader, CancellationToken.None)).FirstOrDefault(f => f.IsDownloadable);
+                if (file == null) return (null, new List<PlannedInstall>());
+                var needed = new List<PlannedInstall> { new(found, file) };
+                needed.AddRange(await ContentInstaller.ResolveMissingDependenciesAsync(source, vm.Instance, ContentKind.Mod, file, CancellationToken.None));
+                return ((ContentProject?)found, needed);
+            });
+            if (project == null)
+            {
+                await Dialogs.Info(Loc.T("crash_getMod"), Loc.T("crash_modNotFound", id));
+                return;
+            }
+            var list = string.Join("\n", plan.Select(p => $"{p.Project.Title} ({p.File.FileName})"));
+            if (!await Dialogs.Confirm(Loc.T("crash_getMod"), Loc.T("crash_getModText", list))) return;
+            await Task.Run(async () =>
+            {
+                foreach (var item in plan) await ContentInstaller.InstallAsync(vm.Instance, ContentKind.Mod, item.Project, item.File, CancellationToken.None);
+            });
+            vm.Refresh();
+            App.OnScreen?.ShowToast(Loc.T("crash_modReady", project.Title));
+        }
+        catch (Exception e)
+        {
+            await Dialogs.Error(Loc.T("common_error"), e.Message);
         }
     }
 
@@ -592,6 +686,7 @@ public partial class MainWindowViewModel : ViewModelBase
             var archive = result.ModpackArchive;
             if (result.ModpackFile is { } file)
             {
+                if (!SafePaths.IsPlainFileName(file.FileName)) throw new InvalidDataException(Loc.T("security_badFileName", file.FileName));
                 StatusText = Loc.T("status.modpackDownload", result.ModpackProject?.Title ?? file.FileName);
                 archive = Path.Combine(AppPaths.Cache, "modpacks", file.FileName);
                 await Task.Run(() => Net.DownloadFileAsync(new DownloadItem(file.Url!, archive, file.Sha1, file.Size)));
@@ -641,33 +736,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public async Task ExportAsync(InstanceViewModel vm)
     {
-        var storage = App.MainWindow?.StorageProvider;
-        if (storage == null) return;
-        var file = await storage.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
-        {
-            SuggestedFileName = vm.Name + ".zip",
-            DefaultExtension = "zip",
-            FileTypeChoices = [new Avalonia.Platform.Storage.FilePickerFileType("ZIP") { Patterns = ["*.zip"] }]
-        });
-        if (file?.TryGetLocalPath() is not { } path) return;
-        try
-        {
-            IsBusy = true;
-            IsProgressIndeterminate = true;
-            StatusText = Loc.T("status.exporting");
-            await Task.Run(() => ModpackInstaller.Export(vm.Instance, path));
-            await Dialogs.Info(Loc.T("export_title"), Loc.T("export_done", path));
-        }
-        catch (Exception e)
-        {
-            await Dialogs.Error(Loc.T("common_error"), e.Message);
-        }
-        finally
-        {
-            IsBusy = false;
-            IsProgressIndeterminate = false;
-            StatusText = "";
-        }
+        var owner = App.ActiveWindow ?? App.MainWindow;
+        if (owner != null) await new ExportWindow { DataContext = new ExportViewModel(vm) }.ShowDialog(owner);
     }
 
     public async Task CopyAsync(InstanceViewModel vm)
@@ -749,9 +819,10 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public IProgressSink CreateSink(InstanceViewModel instance) => new UiProgressSink(this, instance);
 
-    public sealed class UiProgressSink(MainWindowViewModel main, InstanceViewModel instance) : IProgressSink
+    public sealed class UiProgressSink(MainWindowViewModel main, InstanceViewModel instance, PackInstall? install = null) : IProgressSink
     {
         string? _status;
+        string? _size;
         double _progress;
         int _scheduled;
         bool _done;
@@ -765,6 +836,12 @@ public partial class MainWindowViewModel : ViewModelBase
         public void Progress(double fraction)
         {
             _progress = fraction;
+            Schedule();
+        }
+
+        public void Bytes(long done, long total)
+        {
+            _size = total == 0 ? null : FileSize.Of(done, total);
             Schedule();
         }
 
@@ -786,7 +863,9 @@ public partial class MainWindowViewModel : ViewModelBase
                 await Task.Delay(60);
                 Interlocked.Exchange(ref _scheduled, 0);
                 if (_done) return;
-                if (_status != null) main.StatusText = _status;
+                var text = _size == null ? _status : $"{_status}, {_size}";
+                if (text != null) main.StatusText = text;
+                install?.Show(text ?? "", _progress);
                 main.IsProgressIndeterminate = _progress < 0;
                 main.Progress = Math.Max(0, _progress) * 100;
             }, DispatcherPriority.Background);

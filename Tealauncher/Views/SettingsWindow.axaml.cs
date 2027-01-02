@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Tealauncher.ViewModels;
 
 namespace Tealauncher.Views;
@@ -35,6 +36,17 @@ public partial class SettingsWindow : Window, Services.IOverlayGuard
     }
 
     void OnCancel(object? sender, RoutedEventArgs e) => Close();
+
+    async void OnPickSound(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not SettingsViewModel vm) return;
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = Loc.T("sound_pick"),
+            FileTypeFilter = [new FilePickerFileType(Loc.T("sound_files")) { Patterns = Services.Sounds.Extensions.Select(x => "*" + x).ToList() }]
+        });
+        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path) vm.PickSound(path);
+    }
 
     async void OnAppearance(object? sender, RoutedEventArgs e)
     {

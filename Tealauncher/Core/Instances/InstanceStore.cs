@@ -35,6 +35,9 @@ public static class InstanceStore
         config.LastPlayed = null;
         config.TotalPlaySeconds = 0;
         config.LastSessionSeconds = 0;
+        config.SyncedFrom = null;
+        config.SharedBy = null;
+        config.SharedName = null;
         var copy = new Instance(dir, config);
         copy.Save();
         return copy;

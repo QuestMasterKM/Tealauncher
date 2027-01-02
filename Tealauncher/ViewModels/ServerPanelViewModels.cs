@@ -219,8 +219,7 @@ public partial class PlayerCardViewModel : ViewModelBase
         Stats.Clear();
         Distance.Clear();
         if (s == null) return;
-        var time = TimeSpan.FromSeconds(s.PlayTicks / 20.0);
-        Stats.Add(new StatLine(Loc.T("server_stats_playtime"), time.TotalMinutes < 1 ? Loc.T("server_stats_lessMinute") : time.TotalHours >= 1 ? $"{(int)time.TotalHours} ч {time.Minutes} мин" : $"{time.Minutes} мин"));
+        Stats.Add(new StatLine(Loc.T("server_stats_playtime"), s.PlayTicks < 1200 ? Loc.T("server_stats_lessMinute") : TimeText.Duration(s.PlayTicks / 20)));
         Stats.Add(new StatLine(Loc.T("server_stats_playerKills"), s.PlayerKills.ToString()));
         Stats.Add(new StatLine(Loc.T("server_stats_deaths"), s.Deaths.ToString()));
         Stats.Add(new StatLine(Loc.T("server_stats_kd"), s.Deaths == 0 ? s.PlayerKills.ToString() : (s.PlayerKills / (double)s.Deaths).ToString("0.00")));
@@ -440,7 +439,7 @@ public partial class ServerListsViewModel : ViewModelBase
 public sealed record ServerFileItem(ServerFile File)
 {
     public string Name => File.Name;
-    public string SizeText => FileEntryHelpers.Size(File.Size);
+    public string SizeText => FileSize.Text(File.Size);
     public bool Enabled => File.Enabled;
 }
 
@@ -609,7 +608,7 @@ public partial class ServerContentViewModel : ViewModelBase
 
 public sealed record PanelEntry(string Name, string Path, bool IsDirectory, long Size, DateTime Modified)
 {
-    public string SizeText => IsDirectory ? "" : FileEntryHelpers.Size(Size);
+    public string SizeText => IsDirectory ? "" : FileSize.Text(Size);
     public string ModifiedText => Modified.ToString("dd.MM.yyyy HH:mm");
     public string Icon => IsDirectory ? "Folder" : "Note";
 }
@@ -909,14 +908,6 @@ public partial class ServerLogsViewModel : ViewModelBase
 
 public static class FileEntryHelpers
 {
-    public static string Size(long bytes) => bytes switch
-    {
-        < 1024 => $"{bytes} Б",
-        < 1024 * 1024 => $"{bytes / 1024.0:0.#} КБ",
-        < 1024L * 1024 * 1024 => $"{bytes / 1024.0 / 1024:0.#} МБ",
-        _ => $"{bytes / 1024.0 / 1024 / 1024:0.##} ГБ"
-    };
-
     public static string Count(long n) => n switch
     {
         >= 1_000_000 => $"{n / 1_000_000.0:0.#}M",

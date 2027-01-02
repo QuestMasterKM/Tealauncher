@@ -49,6 +49,7 @@ public partial class FolderPageView : UserControl
         var files = e.Data.GetFiles();
 #pragma warning restore CS0618
         if (files == null || Vm == null) return;
+        e.Handled = true;
         Vm.AddFiles(files.Select(f => f.TryGetLocalPath()).OfType<string>());
     }
 }

@@ -28,6 +28,7 @@ public partial class FriendViewModel(SocialViewModel? social, string username) :
     [ObservableProperty] private bool _isServer;
     [ObservableProperty] private bool _hasShare;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText))] private bool _isTyping;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText))] private bool _isWaiting;
 
     DispatcherTimer? _typingTimer;
 
@@ -35,7 +36,8 @@ public partial class FriendViewModel(SocialViewModel? social, string username) :
     public bool CanInvite => Online && social is { IsHosting: true };
     public string VersionText => Mc == null ? "" : string.IsNullOrEmpty(Loader) || Loader == "vanilla" ? Mc : $"{Mc} {Loader} {LoaderVersion}";
 
-    public string StatusText => IsTyping ? Loc.T("chat_typing")
+    public string StatusText => IsWaiting ? Loc.T("friends_waiting")
+        : IsTyping ? Loc.T("chat_typing")
         : !Online ? Loc.T("friends_offline")
         : WorldOpen && IsServer ? Loc.T("friends_serverOpen", Instance ?? "", VersionText)
         : WorldOpen ? Loc.T("friends_worldOpen", Instance ?? "", VersionText)
@@ -518,8 +520,9 @@ public partial class SocialViewModel : ViewModelBase
             chat.Clear();
             foreach (var line in lines) AddLine(chat, line);
         }
-        catch (SocialException)
+        catch (SocialException e)
         {
+            if (SelectedFriend is { } open && open.Username == username && Chat(username).Count == 0) ChatError = e.Message;
         }
     }
 
@@ -550,13 +553,21 @@ public partial class SocialViewModel : ViewModelBase
             ChatError = Loc.T("social_err_offline");
             return;
         }
-        var reply = ReplyTo?.Id ?? 0;
+        var replyTo = ReplyTo;
+        var reply = replyTo?.Id ?? 0;
         if (!Attachments.HasAny)
         {
             ChatText = "";
             ReplyTo = null;
             _typingSent = default;
-            await connection.SendAsync(new JsonObject { ["type"] = "chat", ["to"] = friend.Username, ["text"] = text, ["reply"] = reply });
+            if (await connection.SendAsync(new JsonObject { ["type"] = "chat", ["to"] = friend.Username, ["text"] = text, ["reply"] = reply })) return;
+            if (SelectedFriend != friend) return;
+            if (ChatText.Length == 0)
+            {
+                ChatText = text;
+                ReplyTo = replyTo;
+            }
+            ChatError = Loc.T("social_err_offline");
             return;
         }
         Attachments.Busy = true;
@@ -689,9 +700,10 @@ public partial class SocialViewModel : ViewModelBase
         if (source == null || Token is not { } token) return;
         try
         {
-            var manifest = await Task.Run(() => Core.Sync.ShareSync.BuildAsync(source, CancellationToken.None));
+            var manifest = await PrepareShareAsync(source);
             var config = await Task.Run(() => Core.Sync.ShareSync.ZipConfig(source));
-            await Core.Sync.ShareSync.PublishAsync(token, manifest, config, CancellationToken.None);
+            await RetryAsync(() => Core.Sync.ShareSync.PublishAsync(token, manifest, config, CancellationToken.None));
+            if (!IsHosting) return;
             _shareReady = true;
             log(Loc.T("sync_published", manifest.Files.Count, manifest.Unknown.Count));
             await PublishPresenceAsync();
@@ -699,6 +711,52 @@ public partial class SocialViewModel : ViewModelBase
         catch (Exception e)
         {
             log(Loc.T("sync_publishFailed", e.Message));
+        }
+    }
+
+    readonly Dictionary<string, Task<Core.Sync.ShareManifest>> _shares = [];
+
+    Task<Core.Sync.ShareManifest> PrepareShareAsync(Instance source)
+    {
+        if (_shares.TryGetValue(source.Dir, out var ready) && !ready.IsFaulted && !ready.IsCanceled) return ready;
+        return _shares[source.Dir] = Task.Run(() => RetryAsync(() => Core.Sync.ShareSync.BuildAsync(source, CancellationToken.None)));
+    }
+
+    static async Task RetryAsync(Func<Task> run) => await RetryAsync(async () =>
+    {
+        await run();
+        return true;
+    });
+
+    static async Task<T> RetryAsync<T>(Func<Task<T>> run)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await run();
+            }
+            catch (HttpRequestException) when (attempt < 3)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(attempt));
+            }
+        }
+    }
+
+    static readonly TimeSpan ShareTimeout = TimeSpan.FromSeconds(20);
+
+    static async Task WaitForShareAsync(FriendViewModel friend)
+    {
+        if (friend.HasShare || friend.IsServer) return;
+        friend.IsWaiting = true;
+        try
+        {
+            var until = DateTime.UtcNow + ShareTimeout;
+            while (!friend.HasShare && friend.CanJoin && DateTime.UtcNow < until) await Task.Delay(250);
+        }
+        finally
+        {
+            friend.IsWaiting = false;
         }
     }
 
@@ -731,13 +789,40 @@ public partial class SocialViewModel : ViewModelBase
             }
             if (_joinProxies.Remove(instance, out var proxy)) proxy.Dispose();
             DetachBridge(instance);
+            _shares.Remove(instance.Instance.Dir);
+        }
+        else if (IsLoggedIn)
+        {
+            _ = PrepareShareAsync(instance.Instance);
         }
         _ = PublishPresenceAsync();
     }
 
+    bool _joining;
+
     public async Task JoinAsync(FriendViewModel friend)
     {
+        if (_joining) return;
+        _joining = true;
+        try
+        {
+            await JoinFriendAsync(friend);
+        }
+        finally
+        {
+            _joining = false;
+        }
+    }
+
+    async Task JoinFriendAsync(FriendViewModel friend)
+    {
         if (Token is not { } token) return;
+        if (!friend.CanJoin)
+        {
+            await Dialogs.Info(Loc.T("friends_joinTitle"), Loc.T("friends_cannotJoin", friend.Username));
+            return;
+        }
+        await WaitForShareAsync(friend);
         if (!friend.CanJoin)
         {
             await Dialogs.Info(Loc.T("friends_joinTitle"), Loc.T("friends_cannotJoin", friend.Username));
@@ -755,6 +840,7 @@ public partial class SocialViewModel : ViewModelBase
         _joinProxies[instance] = proxy;
         instance.AppendLauncherLine(Loc.T("friends_joining", friend.Username, proxy.Port));
         _main.Select(instance);
+        Core.Launch.GameOptions.Prepare(instance.Instance, _main.Instances.Select(i => i.Instance), LauncherSettings.Current.Language);
         await _main.LaunchAsync(instance, "127.0.0.1:" + proxy.Port);
         if (!instance.IsBusy && _joinProxies.Remove(instance, out var p)) p.Dispose();
     }
@@ -779,35 +865,44 @@ public partial class SocialViewModel : ViewModelBase
             if (manifest.Unknown.Count > 30) list += "\n…";
             if (!await Dialogs.Confirm(Loc.T("sync_unknownTitle"), Loc.T("sync_unknownText", friend.Username, list))) return null;
         }
-        var instance = _main.Instances.FirstOrDefault(i =>
-            string.Equals(i.Config.SyncedFrom, friend.Username, StringComparison.OrdinalIgnoreCase) &&
-            i.Config.MinecraftVersion == manifest.Mc && i.Config.Loader == manifest.Loader && i.Config.Name.StartsWith(manifest.Name));
+        await _packLock.WaitAsync();
+        try
+        {
+            return await ApplyShareAsync(friend, token, manifest, share.HasConfig);
+        }
+        finally
+        {
+            _packLock.Release();
+        }
+    }
+
+    async Task<InstanceViewModel?> ApplyShareAsync(FriendViewModel friend, string token, Core.Sync.ShareManifest manifest, bool hasConfig)
+    {
+        var instance = FindShared(friend.Username, manifest);
         if (instance == null)
         {
             var config = new InstanceConfig
             {
                 Name = $"{manifest.Name} ({friend.Username})",
-                Group = Loc.T("sync_group"),
+                Group = MainWindowViewModel.FriendsFolder,
                 MinecraftVersion = manifest.Mc,
                 Loader = manifest.Loader,
                 LoaderVersion = manifest.LoaderVersion,
-                SyncedFrom = friend.Username
+                SyncedFrom = friend.Username,
+                SharedBy = friend.Username,
+                SharedName = manifest.Name
             };
             instance = _main.AddInstance(InstanceStore.Create(config));
         }
-        else if (instance.Config.LoaderVersion != manifest.LoaderVersion)
-        {
-            instance.Config.LoaderVersion = manifest.LoaderVersion;
-            instance.Config.ProfileId = null;
-            instance.Instance.Save();
-        }
         if (instance.IsBusy) return instance;
+        Adopt(instance.Instance, friend.Username, manifest);
         instance.AppendLauncherLine(Loc.T("sync_start", friend.Username));
         var sink = _main.CreateSink(instance);
+        instance.IsPreparing = true;
         _main.IsBusy = true;
         try
         {
-            await Task.Run(() => Core.Sync.ShareSync.ApplyAsync(token, Core.Sync.ShareSync.HostPath(friend.Username), manifest, share.HasConfig, instance.Instance, sink, CancellationToken.None,
+            await Task.Run(() => Core.Sync.ShareSync.ApplyAsync(token, Core.Sync.ShareSync.HostPath(friend.Username), manifest, hasConfig, instance.Instance, sink, CancellationToken.None,
                 scripts => ConfirmScripts(friend.Username, scripts)));
             instance.AppendLauncherLine(Loc.T("sync_done", manifest.Files.Count));
         }
@@ -819,6 +914,7 @@ public partial class SocialViewModel : ViewModelBase
         }
         finally
         {
+            instance.IsPreparing = false;
             _main.IsBusy = false;
             if (sink is MainWindowViewModel.UiProgressSink ui) ui.Done();
         }
@@ -840,12 +936,13 @@ public partial class SocialViewModel : ViewModelBase
                 pick.AppendLauncherLine(Loc.T("friends_loaderMismatch", friend.LoaderVersion, pick.Config.LoaderVersion), true);
             return pick;
         }
-        if (friend.Mc == null) return null;
+        if (!Core.SafePaths.IsVersion(friend.Mc) || loader != LoaderType.Vanilla && !Core.SafePaths.IsVersion(friend.LoaderVersion)) return null;
         if (!await Dialogs.Confirm(Loc.T("friends_joinTitle"), Loc.T("friends_createInstance", friend.Username, friend.VersionText))) return null;
         var config = new InstanceConfig
         {
             Name = $"{friend.Instance ?? friend.Mc} ({friend.Username})",
-            MinecraftVersion = friend.Mc,
+            Group = MainWindowViewModel.FriendsFolder,
+            MinecraftVersion = friend.Mc!,
             Loader = loader,
             LoaderVersion = loader == LoaderType.Vanilla ? null : friend.LoaderVersion
         };

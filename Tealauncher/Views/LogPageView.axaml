@@ -2,14 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Tealauncher.ViewModels"
              xmlns:l="using:Tealauncher"
-        xmlns:c="using:Tealauncher.Controls"
+             xmlns:c="using:Tealauncher.Controls"
              x:Class="Tealauncher.Views.LogPageView"
              x:DataType="vm:LogPageViewModel">
   <DockPanel>
     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
       <CheckBox Content="{l:T log_autoscroll}" IsChecked="{Binding AutoScroll}" Margin="0,0,14,0" />
       <CheckBox Content="{l:T log_wrap}" IsChecked="{Binding WrapLines}" Margin="0,0,14,0" />
-      <Button Content="{l:T log_copy}" Click="OnCopy" Margin="0,0,6,0" />
+      <Button Content="{l:T console_copyAll}" Click="OnCopy" Margin="0,0,6,0" />
+      <Button Content="{l:T console_copyErrors}" Click="OnCopyErrors" Margin="0,0,6,0" ToolTip.Tip="{l:T console_copyErrorsTip}" />
       <Button Content="{l:T log_clear}" Command="{Binding ClearCommand}" />
     </WrapPanel>
     <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,8,0,0">
@@ -17,14 +18,9 @@
       <Button Grid.Column="1" Content="{l:T log_find}" Margin="6,0,0,0" Click="OnFind" />
       <Button Grid.Column="2" Content="{l:T log_bottom}" Margin="6,0,0,0" Click="OnBottom" />
     </Grid>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Note}" Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6" />
     <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
-      <ListBox x:Name="LogList" Classes="log" ItemsSource="{Binding Lines}" Background="Transparent">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:LogLine">
-            <SelectableTextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontFamily="Cascadia Mono,Consolas,Menlo,monospace" FontSize="12" TextWrapping="{Binding $parent[UserControl].((vm:LogPageViewModel)DataContext).Wrapping}" />
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+      <c:LogView x:Name="Log" Lines="{Binding Lines}" AutoScroll="{Binding AutoScroll}" WordWrap="{Binding WrapLines}" />
     </Border>
   </DockPanel>
 </UserControl>

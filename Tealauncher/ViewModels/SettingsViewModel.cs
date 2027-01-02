@@ -7,6 +7,14 @@ namespace Tealauncher.ViewModels;
 
 public sealed record LanguageOption(string Code, string Name);
 
+public partial class SoundEventOption(string id, bool isOn) : ViewModelBase
+{
+    public string Id { get; } = id;
+    public string Name => Loc.T("sound_event_" + Id);
+
+    [ObservableProperty] private bool _isOn = isOn;
+}
+
 public partial class SettingsViewModel : ViewModelBase
 {
     public SettingsViewModel()
@@ -27,6 +35,11 @@ public partial class SettingsViewModel : ViewModelBase
         _proxyGame = s.ProxyGame;
         _overlayWindows = s.OverlayWindows;
         _notificationSound = s.NotificationSound;
+        _soundVolume = s.SoundVolume;
+        _soundPath = Sounds.Custom;
+        SoundEvents = new[] { "chat", "invite", "friends", "comment", "ticket", "news", "game" }.Select(id => new SoundEventOption(id, s.SoundEvents.Contains(id))).ToList();
+        foreach (var option in SoundEvents) option.PropertyChanged += (_, _) => OnPropertyChanged(nameof(SoundEvents));
+        _backupWorlds = s.BackupWorlds;
         _closeToTray = s.CloseToTray;
         _autostart = OperatingSystem.IsWindows() && Core.Install.Autostart.IsEnabled;
     }
@@ -52,8 +65,19 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _proxyGame;
     [ObservableProperty] private bool _overlayWindows;
     [ObservableProperty] private bool _notificationSound;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(VolumeText))] private double _soundVolume;
     [ObservableProperty] private bool _closeToTray;
     [ObservableProperty] private bool _autostart;
+    [ObservableProperty] private bool _backupWorlds;
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(SoundName), nameof(HasOwnSound))] private string? _soundPath;
+    [ObservableProperty] private string _soundError = "";
+
+    public IReadOnlyList<SoundEventOption> SoundEvents { get; }
+    public bool HasOwnSound => SoundPath != null;
+    public string SoundName => SoundPath == null ? Loc.T("sound_standard") : SoundPath == Sounds.Custom ? Loc.T("sound_own") : Path.GetFileName(SoundPath);
+
+    public string VolumeText => $"{SoundVolume:0}%";
 
     public bool HasTray => OperatingSystem.IsWindows();
 
@@ -76,6 +100,11 @@ public partial class SettingsViewModel : ViewModelBase
         s.ProxyGame = ProxyGame;
         s.OverlayWindows = OverlayWindows;
         s.NotificationSound = NotificationSound;
+        s.SoundVolume = (int)SoundVolume;
+        s.SoundEvents = SoundEvents.Where(o => o.IsOn).Select(o => o.Id).ToList();
+        if (SoundPath == null) s.SoundFile = null;
+        else if (SoundPath != Sounds.Custom) s.SoundFile = Sounds.Import(SoundPath) ?? s.SoundFile;
+        s.BackupWorlds = BackupWorlds;
         s.CloseToTray = CloseToTray;
         LauncherSettings.Save();
         if (OperatingSystem.IsWindows() && Autostart != Core.Install.Autostart.IsEnabled)
@@ -86,6 +115,23 @@ public partial class SettingsViewModel : ViewModelBase
         App.RefreshTray();
         if (Loc.Instance.Language != s.Language) Loc.Instance.SetLanguage(s.Language);
         if (App.MainWindow?.DataContext is MainWindowViewModel main) main.Presence.Refresh();
+    }
+
+    public void PickSound(string path)
+    {
+        SoundError = Sounds.CanPlay(path) ? "" : Loc.T("sound_badFile");
+        if (SoundError.Length > 0) return;
+        SoundPath = path;
+        TestSound();
+    }
+
+    [RelayCommand] private void TestSound() => Sounds.Play(false, (int)SoundVolume, SoundPath);
+
+    [RelayCommand]
+    private void ResetSound()
+    {
+        SoundPath = null;
+        SoundError = "";
     }
 
     [RelayCommand] private void OpenDataFolder() => Dialogs.OpenPath(AppPaths.Root);

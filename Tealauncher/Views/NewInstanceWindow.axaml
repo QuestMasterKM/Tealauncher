@@ -40,7 +40,7 @@
       <TextBlock Text="{Binding ImportInfoText}" TextWrapping="Wrap" />
       <Separator Margin="0,10" />
       <TextBlock Text="{l:T prism_newHint}" TextWrapping="Wrap" Classes="muted" />
-      <Button HorizontalAlignment="Left" Click="OnPrismImport">
+      <Button HorizontalAlignment="Left" Click="OnLauncherImport">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <c:AppIcon Kind="Download" />
           <TextBlock Text="{l:T prism_action}" />

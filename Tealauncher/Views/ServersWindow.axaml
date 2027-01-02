@@ -35,7 +35,13 @@
   <Panel>
     <Grid IsVisible="{Binding IsListOpen}" RowDefinitions="Auto,*" Margin="14">
       <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-        <TextBlock Text="{l:T servers_hintNew}" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <StackPanel Spacing="4" VerticalAlignment="Center" Margin="0,0,14,0">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Border Classes="beta"><TextBlock Text="{l:T common_beta}" /></Border>
+            <TextBlock Text="{l:T servers_beta}" />
+          </StackPanel>
+          <TextBlock Text="{l:T servers_hintNew}" Classes="muted" TextWrapping="Wrap" />
+        </StackPanel>
         <Button Grid.Column="1" Classes="accent" Command="{Binding AddCommand}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:AppIcon Kind="Plus" />
@@ -772,13 +778,7 @@
               <Button Grid.Column="1" Margin="6,0,0,0" Content="{l:T friends_send}" Command="{Binding SendCommandCommand}" IsEnabled="{Binding IsRunning}" />
             </Grid>
             <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
-              <ListBox x:Name="ConsoleList" Classes="log" ItemsSource="{Binding Log}" Background="Transparent">
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:LogLine">
-                    <SelectableTextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12" TextWrapping="Wrap" />
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
+              <c:LogView Lines="{Binding Log}" WordWrap="True" />
             </Border>
           </DockPanel>
         </Panel>

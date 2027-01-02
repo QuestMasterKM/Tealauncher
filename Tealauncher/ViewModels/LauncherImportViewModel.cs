@@ -9,19 +9,19 @@ using Tealauncher.Services;
 
 namespace Tealauncher.ViewModels;
 
-public partial class PrismItemViewModel : ViewModelBase
+public partial class ForeignItemViewModel : ViewModelBase
 {
-    public PrismItemViewModel(PrismInstance source, bool alreadyImported)
+    public ForeignItemViewModel(ForeignInstance source, bool alreadyImported)
     {
         Source = source;
         AlreadyImported = alreadyImported;
-        _isChecked = !alreadyImported && source.MinecraftVersion != null;
     }
 
-    public PrismInstance Source { get; }
+    public ForeignInstance Source { get; }
     public bool AlreadyImported { get; }
     public string Name => Source.Name;
     public string Group => Source.Group;
+    public string Launcher => Source.Launcher;
     public string IconKind => Source.IconKind;
     public string? IconPath => Source.IconFile;
     public string? Badge => Source.Loader == LoaderType.Vanilla ? null : Source.Loader.ToString();
@@ -42,27 +42,34 @@ public partial class PrismItemViewModel : ViewModelBase
     [ObservableProperty] private bool _isChecked;
     [ObservableProperty] private long _size = -1;
 
-    public string SizeText => Size < 0 ? "…" : PrismImportViewModel.FormatSize(Size);
+    public string SizeText => Size < 0 ? "…" : FileSize.Text(Size);
 
     partial void OnSizeChanged(long value) => OnPropertyChanged(nameof(SizeText));
 }
 
-public partial class PrismImportViewModel : ViewModelBase
+public sealed record ImportSource(string? Name, int Count)
+{
+    public string Title => $"{Name ?? Loc.T("import_all")} ({Count})";
+}
+
+public partial class LauncherImportViewModel : ViewModelBase
 {
     readonly MainWindowViewModel _main;
     CancellationTokenSource? _sizeCts;
     CancellationTokenSource? _importCts;
 
-    public PrismImportViewModel(MainWindowViewModel main)
+    public LauncherImportViewModel(MainWindowViewModel main)
     {
         _main = main;
-        _rootPath = PrismImporter.DefaultRoot ?? "";
-        Scan();
+        _ = ScanAsync();
     }
 
-    public ObservableCollection<PrismItemViewModel> Items { get; } = [];
+    public ObservableCollection<ForeignItemViewModel> Items { get; } = [];
+    public ObservableCollection<ForeignItemViewModel> Visible { get; } = [];
+    public ObservableCollection<ImportSource> Sources { get; } = [];
 
-    [ObservableProperty] private string _rootPath;
+    [ObservableProperty] private ImportSource? _selectedSource;
+    [ObservableProperty] private bool _isScanning;
     [ObservableProperty] private string _status = "";
     [ObservableProperty] private double _progress;
     [ObservableProperty] private bool _isImporting;
@@ -72,33 +79,62 @@ public partial class PrismImportViewModel : ViewModelBase
 
     partial void OnIsImportingChanged(bool value) => OnPropertyChanged(nameof(NotImporting));
 
-    public static string FormatSize(long bytes) => bytes switch
+    partial void OnSelectedSourceChanged(ImportSource? value)
     {
-        >= 1L << 30 => Loc.T("size_gb", (bytes / (double)(1L << 30)).ToString("0.##")),
-        >= 1L << 20 => Loc.T("size_mb", (bytes / (double)(1L << 20)).ToString("0.#")),
-        _ => Loc.T("size_kb", (bytes / 1024.0).ToString("0"))
-    };
+        Visible.Clear();
+        foreach (var item in Items.Where(i => value?.Name == null || i.Launcher == value.Name)) Visible.Add(item);
+    }
 
     [RelayCommand]
-    public void Scan()
+    private async Task ScanAsync()
+    {
+        if (IsScanning) return;
+        IsScanning = true;
+        Status = Loc.T("import_scanning");
+        try
+        {
+            var found = await Task.Run(() => LauncherFinder.Find().SelectMany(LauncherFinder.Scan).Concat(_folders.SelectMany(LauncherFinder.ScanFolder)).DistinctBy(i => i.Dir, StringComparer.OrdinalIgnoreCase).ToList());
+            Show(found);
+        }
+        finally
+        {
+            IsScanning = false;
+        }
+    }
+
+    readonly List<string> _folders = [];
+
+    public async Task AddFolderAsync(string path)
+    {
+        var found = await Task.Run(() => LauncherFinder.ScanFolder(path));
+        if (found.Count == 0)
+        {
+            await Dialogs.Info(Loc.T("import_title"), Loc.T("import_folderEmpty", path));
+            return;
+        }
+        _folders.Add(path);
+        await ScanAsync();
+        SelectedSource = Sources.FirstOrDefault(s => s.Name == found[0].Launcher) ?? SelectedSource;
+    }
+
+    void Show(List<ForeignInstance> found)
     {
         _sizeCts?.Cancel();
         foreach (var item in Items) item.PropertyChanged -= OnItemChanged;
         Items.Clear();
-        if (string.IsNullOrWhiteSpace(RootPath) || !Directory.Exists(RootPath))
-        {
-            Status = Loc.T("prism_notFound");
-            UpdateSelection();
-            return;
-        }
         var imported = _main.Instances.Select(i => i.Config.ImportedFrom).Where(p => p != null).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var p in PrismImporter.Scan(RootPath))
+        foreach (var p in found)
         {
-            var item = new PrismItemViewModel(p, imported.Contains(p.Dir));
+            var item = new ForeignItemViewModel(p, imported.Contains(p.Dir));
             item.PropertyChanged += OnItemChanged;
             Items.Add(item);
         }
-        Status = Items.Count == 0 ? Loc.T("prism_empty") : Loc.T("prism_found", Items.Count);
+        var selected = SelectedSource?.Name;
+        Sources.Clear();
+        Sources.Add(new ImportSource(null, Items.Count));
+        foreach (var group in Items.GroupBy(i => i.Launcher)) Sources.Add(new ImportSource(group.Key, group.Count()));
+        SelectedSource = Sources.FirstOrDefault(s => s.Name == selected) ?? Sources[0];
+        Status = Items.Count == 0 ? Loc.T("import_notFound") : Loc.T("prism_found", Items.Count);
         UpdateSelection();
         _ = CheckVersionsAsync();
         _ = ComputeSizesAsync();
@@ -119,7 +155,7 @@ public partial class PrismImportViewModel : ViewModelBase
 
     void OnItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(PrismItemViewModel.IsChecked) or nameof(PrismItemViewModel.Size)) UpdateSelection();
+        if (e.PropertyName is nameof(ForeignItemViewModel.IsChecked) or nameof(ForeignItemViewModel.Size)) UpdateSelection();
     }
 
     async Task ComputeSizesAsync()
@@ -130,7 +166,7 @@ public partial class PrismImportViewModel : ViewModelBase
         {
             try
             {
-                var size = await Task.Run(() => PrismImporter.DirectorySize(item.Source.GameDir, cts.Token), cts.Token);
+                var size = await Task.Run(() => ForeignImport.Size(item.Source, cts.Token), cts.Token);
                 if (cts.IsCancellationRequested) return;
                 item.Size = size;
             }
@@ -154,14 +190,17 @@ public partial class PrismImportViewModel : ViewModelBase
         catch (Exception)
         {
         }
-        SelectionText = Loc.T("prism_selection", selected.Count, FormatSize(known) + (pending ? "+" : ""), free >= 0 ? FormatSize(free) : "?");
+        _fits = free < 0 || known < free;
+        SelectionText = Loc.T("prism_selection", selected.Count, FileSize.Text(known) + (pending ? "+" : ""), free >= 0 ? FileSize.Text(free) : "?") + (_fits ? "" : " " + Loc.T("import_noSpace"));
         ImportCommand.NotifyCanExecuteChanged();
     }
 
-    [RelayCommand] private void SelectAll() { foreach (var i in Items) i.IsChecked = i.Source.MinecraftVersion != null; }
-    [RelayCommand] private void SelectNone() { foreach (var i in Items) i.IsChecked = false; }
+    [RelayCommand] private void SelectAll() { foreach (var i in Visible) i.IsChecked = i.Source.MinecraftVersion != null; }
+    [RelayCommand] private void SelectNone() { foreach (var i in Visible) i.IsChecked = false; }
 
-    bool CanImport() => !IsImporting && Items.Any(i => i.IsChecked);
+    bool _fits = true;
+
+    bool CanImport() => !IsImporting && _fits && Items.Any(i => i.IsChecked);
 
     [RelayCommand(CanExecute = nameof(CanImport))]
     private async Task Import()
@@ -183,7 +222,7 @@ public partial class PrismImportViewModel : ViewModelBase
                 var sink = new Sink(this, index, selected.Count);
                 try
                 {
-                    await Task.Run(() => PrismImporter.ImportAsync(item.Source, sink, cts.Token), cts.Token);
+                    await Task.Run(() => ForeignImport.ImportAsync(item.Source, sink, cts.Token), cts.Token);
                     done.Add(item.Name);
                     item.IsChecked = false;
                 }
@@ -208,13 +247,13 @@ public partial class PrismImportViewModel : ViewModelBase
         Status = cts.IsCancellationRequested ? Loc.T("prism_cancelled", done.Count) : Loc.T("prism_done", done.Count);
         var report = Loc.T("prism_done", done.Count);
         if (failed.Count > 0) report += "\n\n" + Loc.T("prism_failed") + "\n" + string.Join("\n", failed);
-        await Dialogs.Info(Loc.T("prism_title"), report);
-        Scan();
+        await Dialogs.Info(Loc.T("import_title"), report);
+        await ScanAsync();
     }
 
     [RelayCommand] private void Cancel() => _importCts?.Cancel();
 
-    sealed class Sink(PrismImportViewModel vm, int index, int count) : IProgressSink
+    sealed class Sink(LauncherImportViewModel vm, int index, int count) : IProgressSink
     {
         int _scheduled;
         double _fraction;

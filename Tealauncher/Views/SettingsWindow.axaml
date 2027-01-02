@@ -5,68 +5,131 @@
         x:Class="Tealauncher.Views.SettingsWindow"
         x:DataType="vm:SettingsViewModel"
         Title="{l:T settings_title}"
-        Width="560" SizeToContent="Height"
+        Width="720" Height="560" MinWidth="560" MinHeight="380"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False">
-  <StackPanel Margin="16" Spacing="10">
-    <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10">
-      <TextBlock Text="{l:T settings_language}" VerticalAlignment="Center" />
-      <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" HorizontalAlignment="Stretch">
-        <ComboBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:LanguageOption">
-            <TextBlock Text="{Binding Name}" />
-          </DataTemplate>
-        </ComboBox.ItemTemplate>
-      </ComboBox>
-      <TextBlock Grid.Row="1" Text="{l:T settings_minMemory}" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding MinMemory}" Minimum="256" Maximum="65536" Increment="256" FormatString="0" />
-      <TextBlock Grid.Row="2" Text="{l:T settings_maxMemory}" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding MaxMemory}" Minimum="512" Maximum="65536" Increment="512" FormatString="0" />
-      <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding RamHint}" Classes="muted" FontSize="12" />
-    </Grid>
-    <TextBlock Text="{l:T settings_jvmArgs}" />
-    <TextBox Text="{Binding JvmArgs}" Watermark="-XX:+UseG1GC" />
-    <CheckBox Content="{l:T settings_showConsole}" IsChecked="{Binding ShowConsoleOnLaunch}" />
-    <CheckBox Content="{l:T settings_closeConsole}" IsChecked="{Binding CloseConsoleOnExit}" />
-    <CheckBox Content="{l:T settings_discordPresence}" IsChecked="{Binding DiscordPresence}" />
-    <CheckBox Content="{l:T settings_notificationSound}" IsChecked="{Binding NotificationSound}" />
-    <CheckBox Content="{l:T settings_autostart}" IsChecked="{Binding Autostart}" IsVisible="{Binding HasTray}" />
-    <CheckBox Content="{l:T settings_closeToTray}" IsChecked="{Binding CloseToTray}" IsVisible="{Binding HasTray}" />
-    <TextBlock Text="{l:T settings_windowsMode}" />
-    <StackPanel Orientation="Horizontal" Spacing="16">
-      <RadioButton GroupName="winmode" Content="{l:T settings_windowsOverlay}" IsChecked="{Binding OverlayWindows}" />
-      <RadioButton GroupName="winmode" Content="{l:T settings_windowsSeparate}" IsChecked="{Binding !OverlayWindows}" />
-    </StackPanel>
-    <Separator />
-    <StackPanel Orientation="Horizontal" Spacing="8">
-      <Button Classes="accent" Content="{l:T settings_appearance}" Click="OnAppearance" />
-      <Button Content="{l:T settings_rerunWizard}" Click="OnRerunWizard" />
-    </StackPanel>
-    <Separator />
-    <TextBlock Text="{l:T settings_cfKey}" />
-    <Grid ColumnDefinitions="*,Auto">
-      <TextBox Text="{Binding CurseForgeApiKey}" PasswordChar="•" />
-      <Button Grid.Column="1" Content="{l:T settings_cfGetKey}" Command="{Binding OpenCurseForgeConsoleCommand}" Margin="8,0,0,0" />
-    </Grid>
-    <Separator />
-    <TextBlock Text="{l:T settings_proxy}" />
-    <TextBox Text="{Binding Proxy}" Watermark="socks5://127.0.0.1:1080" />
-    <TextBlock Text="{l:T settings_proxyBad}" Foreground="#E5534B" FontSize="12" IsVisible="{Binding ProxyInvalid}" />
-    <WrapPanel>
-      <CheckBox Content="{l:T settings_proxyDownloads}" IsChecked="{Binding ProxyDownloads}" Margin="0,0,16,0" />
-      <CheckBox Content="{l:T settings_proxySocial}" IsChecked="{Binding ProxySocial}" Margin="0,0,16,0" />
-      <CheckBox Content="{l:T settings_proxyGame}" IsChecked="{Binding ProxyGame}" />
-    </WrapPanel>
-    <TextBlock Text="{l:T settings_proxyHint}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
-    <Separator />
-    <TextBlock Text="{l:T settings_dataFolder}" />
-    <Grid ColumnDefinitions="*,Auto">
-      <TextBox Text="{Binding DataPath, Mode=OneWay}" IsReadOnly="True" />
-      <Button Grid.Column="1" Content="{l:T files_folder}" Command="{Binding OpenDataFolderCommand}" Margin="8,0,0,0" />
-    </Grid>
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+  <Window.Styles>
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="MinWidth" Value="150" />
+      <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <Style Selector="StackPanel.page">
+      <Setter Property="Spacing" Value="12" />
+      <Setter Property="Margin" Value="16,0,14,4" />
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="*,Auto" Margin="12,14,12,12">
+    <TabControl TabStripPlacement="Left" Padding="0">
+      <TabItem Header="{l:T settings_tabGeneral}">
+        <ScrollViewer>
+          <StackPanel Classes="page">
+            <Grid ColumnDefinitions="180,*">
+              <TextBlock Text="{l:T settings_language}" VerticalAlignment="Center" />
+              <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LanguageOption">
+                    <TextBlock Text="{Binding Name}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </Grid>
+            <WrapPanel>
+              <Button Classes="accent" Margin="0,0,8,0" Content="{l:T settings_appearance}" Click="OnAppearance" />
+              <Button Content="{l:T settings_rerunWizard}" Click="OnRerunWizard" />
+            </WrapPanel>
+            <Separator />
+            <CheckBox Content="{l:T settings_autostart}" IsChecked="{Binding Autostart}" IsVisible="{Binding HasTray}" />
+            <CheckBox IsChecked="{Binding CloseToTray}" IsVisible="{Binding HasTray}">
+              <TextBlock Text="{l:T settings_closeToTray}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox Content="{l:T settings_discordPresence}" IsChecked="{Binding DiscordPresence}" />
+            <TextBlock Text="{l:T settings_windowsMode}" />
+            <WrapPanel>
+              <RadioButton GroupName="winmode" Margin="0,0,16,0" Content="{l:T settings_windowsOverlay}" IsChecked="{Binding OverlayWindows}" />
+              <RadioButton GroupName="winmode" Content="{l:T settings_windowsSeparate}" IsChecked="{Binding !OverlayWindows}" />
+            </WrapPanel>
+            <Separator />
+            <TextBlock Text="{l:T settings_dataFolder}" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding DataPath, Mode=OneWay}" IsReadOnly="True" />
+              <Button Grid.Column="1" Content="{l:T files_folder}" Command="{Binding OpenDataFolderCommand}" Margin="8,0,0,0" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{l:T settings_tabGame}">
+        <ScrollViewer>
+          <StackPanel Classes="page">
+            <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+              <TextBlock Text="{l:T settings_minMemory}" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Column="1" Value="{Binding MinMemory}" Minimum="256" Maximum="65536" Increment="256" FormatString="0" />
+              <TextBlock Grid.Row="1" Text="{l:T settings_maxMemory}" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding MaxMemory}" Minimum="512" Maximum="65536" Increment="512" FormatString="0" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RamHint}" Classes="muted" FontSize="12" />
+            </Grid>
+            <TextBlock Text="{l:T settings_jvmArgs}" />
+            <TextBox Text="{Binding JvmArgs}" Watermark="-XX:+UseG1GC" />
+            <Separator />
+            <CheckBox Content="{l:T settings_backupWorlds}" ToolTip.Tip="{l:T settings_backupWorldsTip}" IsChecked="{Binding BackupWorlds}" />
+            <CheckBox Content="{l:T settings_showConsole}" IsChecked="{Binding ShowConsoleOnLaunch}" />
+            <CheckBox Content="{l:T settings_closeConsole}" IsChecked="{Binding CloseConsoleOnExit}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{l:T settings_tabSound}">
+        <ScrollViewer>
+          <StackPanel Classes="page">
+            <CheckBox Content="{l:T settings_notificationSound}" IsChecked="{Binding NotificationSound}" />
+            <Grid ColumnDefinitions="Auto,*,48" IsEnabled="{Binding NotificationSound}">
+              <TextBlock Text="{l:T settings_volume}" VerticalAlignment="Center" />
+              <Slider Grid.Column="1" Margin="14,0" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding SoundVolume}" AutomationProperties.Name="{l:T settings_volume}" />
+              <TextBlock Grid.Column="2" Text="{Binding VolumeText}" VerticalAlignment="Center" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" IsEnabled="{Binding NotificationSound}">
+              <TextBlock Text="{l:T sound_file}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Margin="14,0" Text="{Binding SoundName}" Classes="muted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="2" Content="{l:T settings_testSound}" Command="{Binding TestSoundCommand}" />
+              <Button Grid.Column="3" Margin="6,0,0,0" Content="{l:T sound_pick}" Click="OnPickSound" />
+              <Button Grid.Column="4" Margin="6,0,0,0" Content="{l:T sound_reset}" Command="{Binding ResetSoundCommand}" IsVisible="{Binding HasOwnSound}" />
+            </Grid>
+            <TextBlock Text="{Binding SoundError}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" IsVisible="{Binding SoundError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Text="{l:T sound_events}" FontWeight="SemiBold" Margin="0,6,0,0" />
+            <ItemsControl ItemsSource="{Binding SoundEvents}" IsEnabled="{Binding NotificationSound}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SoundEventOption">
+                  <CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{l:T settings_soundHint}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{l:T settings_tabNetwork}">
+        <ScrollViewer>
+          <StackPanel Classes="page">
+            <TextBlock Text="{l:T settings_proxy}" />
+            <TextBox Text="{Binding Proxy}" Watermark="socks5://127.0.0.1:1080" />
+            <TextBlock Text="{l:T settings_proxyBad}" Foreground="{DynamicResource DangerBrush}" FontSize="12" IsVisible="{Binding ProxyInvalid}" />
+            <CheckBox Content="{l:T settings_proxyDownloads}" IsChecked="{Binding ProxyDownloads}" />
+            <CheckBox Content="{l:T settings_proxySocial}" IsChecked="{Binding ProxySocial}" />
+            <CheckBox Content="{l:T settings_proxyGame}" IsChecked="{Binding ProxyGame}" />
+            <TextBlock Text="{l:T settings_proxyHint}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+            <Separator />
+            <TextBlock Text="{l:T settings_cfKey}" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding CurseForgeApiKey}" PasswordChar="•" />
+              <Button Grid.Column="1" Content="{l:T settings_cfGetKey}" Command="{Binding OpenCurseForgeConsoleCommand}" Margin="8,0,0,0" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
       <Button Classes="accent" MinWidth="90" HorizontalContentAlignment="Center" Content="{l:T common_save}" IsDefault="True" Click="OnSave" />
       <Button MinWidth="90" HorizontalContentAlignment="Center" Content="{l:T common_cancel}" IsCancel="True" Click="OnCancel" />
     </StackPanel>
-  </StackPanel>
+  </Grid>
 </Window>

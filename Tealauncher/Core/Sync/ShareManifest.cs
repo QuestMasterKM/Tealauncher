@@ -176,7 +176,10 @@ public static class ShareSync
         if (!response.IsSuccessStatusCode) return null;
         var json = JsonNode.Parse(await response.Content.ReadAsStringAsync(ct));
         var manifest = json?["manifest"]?.Deserialize<ShareManifest>(JsonUtil.Options);
-        return manifest == null ? null : (manifest, json.Bool("hasConfig") == true);
+        if (manifest == null) return null;
+        if (!SafePaths.IsVersion(manifest.Mc) || !string.IsNullOrEmpty(manifest.LoaderVersion) && !SafePaths.IsVersion(manifest.LoaderVersion))
+            throw new InvalidDataException(Loc.T("sync_badManifest"));
+        return (manifest, json.Bool("hasConfig") == true);
     }
 
     public static async Task ApplyAsync(string token, string path, ShareManifest manifest, bool hasConfig, Instance target, IProgressSink sink, CancellationToken ct, Func<IReadOnlyList<string>, Task<bool>>? confirmScripts = null)
@@ -227,6 +230,20 @@ public static class ShareSync
 
     public static bool IsScript(string name) => ScriptExtensions.Any(name.ToLowerInvariant().EndsWith);
 
+    static async Task ExtractEntryAsync(ZipArchiveEntry entry, string path)
+    {
+        using var source = entry.Open();
+        using var file = File.Create(path);
+        var buffer = new byte[64 * 1024];
+        long total = 0;
+        int read;
+        while ((read = await source.ReadAsync(buffer)) > 0)
+        {
+            if ((total += read) > entry.Length) throw new InvalidDataException(Loc.T("sync_configTooBig"));
+            await file.WriteAsync(buffer.AsMemory(0, read));
+        }
+    }
+
     public static async Task ExtractConfigAsync(string zipPath, string gameDir, Func<IReadOnlyList<string>, Task<bool>>? confirmScripts, IProgressSink sink)
     {
         using var zip = ZipFile.OpenRead(zipPath);
@@ -257,7 +274,7 @@ public static class ShareSync
             var dst = SafePaths.Combine(gameDir, name);
             if (dst == null) continue;
             Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-            entry.ExtractToFile(dst, true);
+            await ExtractEntryAsync(entry, dst);
         }
     }
 }

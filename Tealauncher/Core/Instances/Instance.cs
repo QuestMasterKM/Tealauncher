@@ -24,6 +24,8 @@ public sealed class InstanceConfig
     public string Icon { get; set; } = "dirt";
     public string? ImportedFrom { get; set; }
     public string? SyncedFrom { get; set; }
+    public string? SharedBy { get; set; }
+    public string? SharedName { get; set; }
     public bool TealModEnabled { get; set; } = true;
 }
 

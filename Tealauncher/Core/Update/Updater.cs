@@ -55,7 +55,7 @@ public static class Updater
         var sha = m.Str("sha256");
         var size = m.Long("size");
         if (version == null || sha == null || size <= 0 || size > 512L * 1024 * 1024) return null;
-        if (!Version.TryParse(version, out var remote) || !Version.TryParse(AppInfo.Version, out var local) || remote <= local) return null;
+        if (!Version.TryParse(version, out var remote) || !AppInfo.IsOlderThan(remote)) return null;
         return new UpdateInfo(version, size, sha.ToLowerInvariant(), m.Str("notes") ?? "", m.Bool("mandatory") == true);
     }
 

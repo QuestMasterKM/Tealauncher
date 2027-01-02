@@ -4,22 +4,6 @@ using Tealauncher.Core.Loaders;
 
 namespace Tealauncher.Core.Import;
 
-public sealed class PrismInstance
-{
-    public required string Dir { get; init; }
-    public required string FolderName { get; init; }
-    public required string Name { get; init; }
-    public string Group { get; init; } = "";
-    public string? MinecraftVersion { get; init; }
-    public LoaderType Loader { get; init; }
-    public string? LoaderVersion { get; init; }
-    public string? GameDir { get; init; }
-    public string? IconFile { get; init; }
-    public string IconKind { get; init; } = "grass";
-    public required InstanceConfig Template { get; init; }
-    public List<string> Problems { get; } = [];
-}
-
 public static class PrismImporter
 {
     static readonly Dictionary<string, string> BuiltInIcons = new(StringComparer.OrdinalIgnoreCase)
@@ -29,33 +13,12 @@ public static class PrismImporter
         ["netherstar"] = "diamond", ["enderpearl"] = "obsidian", ["skeleton"] = "stone", ["creeper"] = "grass"
     };
 
-    public static IEnumerable<string> CandidateRoots()
+    public static List<ForeignInstance> Scan(string root)
     {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        foreach (var path in new[]
-        {
-            Path.Combine(appData, "PrismLauncher"),
-            Path.Combine(local, "PrismLauncher"),
-            Path.Combine(home, ".local", "share", "PrismLauncher"),
-            Path.Combine(home, "Library", "Application Support", "PrismLauncher"),
-            Path.Combine(appData, "MultiMC"),
-            Path.Combine(appData, "PolyMC")
-        })
-        {
-            if (Directory.Exists(Path.Combine(path, "instances"))) yield return path;
-        }
-    }
-
-    public static string? DefaultRoot => CandidateRoots().FirstOrDefault();
-
-    public static List<PrismInstance> Scan(string root)
-    {
-        var instancesDir = Directory.Exists(Path.Combine(root, "instances")) ? Path.Combine(root, "instances") : root;
-        var launcherRoot = Directory.Exists(Path.Combine(root, "instances")) ? root : Path.GetDirectoryName(root) ?? root;
+        var instancesDir = InstancesDir(root) ?? root;
+        var launcherRoot = InstancesDir(root) != null ? root : Path.GetDirectoryName(root) ?? root;
         var groups = ReadGroups(Path.Combine(instancesDir, "instgroups.json"));
-        var result = new List<PrismInstance>();
+        var result = new List<ForeignInstance>();
         if (!Directory.Exists(instancesDir)) return result;
         foreach (var dir in Directory.GetDirectories(instancesDir))
         {
@@ -72,7 +35,20 @@ public static class PrismImporter
         return result.OrderBy(r => r.Group == "" ? 0 : 1).ThenBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
-    static PrismInstance Read(string dir, string launcherRoot, Dictionary<string, string> cfg, Dictionary<string, string> groups)
+    static string? InstancesDir(string root)
+    {
+        foreach (var name in new[] { "prismlauncher.cfg", "multimc.cfg", "polymc.cfg" })
+        {
+            var cfg = Path.Combine(root, name);
+            if (!File.Exists(cfg) || ReadCfg(cfg).GetValueOrDefault("InstanceDir") is not { Length: > 0 } dir) continue;
+            var path = Path.Combine(root, dir);
+            if (Directory.Exists(path)) return path;
+        }
+        var standard = Path.Combine(root, "instances");
+        return Directory.Exists(standard) ? standard : null;
+    }
+
+    static ForeignInstance Read(string dir, string launcherRoot, Dictionary<string, string> cfg, Dictionary<string, string> groups)
     {
         var folder = Path.GetFileName(dir);
         string? mc = null;
@@ -170,10 +146,10 @@ public static class PrismImporter
             }
         }
 
-        var instance = new PrismInstance
+        var instance = new ForeignInstance
         {
             Dir = dir,
-            FolderName = folder,
+            Launcher = "Prism Launcher",
             Name = config.Name,
             Group = config.Group,
             MinecraftVersion = mc,
@@ -188,112 +164,7 @@ public static class PrismImporter
         return instance;
     }
 
-    public static async Task ResolveLoaderVersionAsync(PrismInstance p, InstanceConfig config, CancellationToken ct)
-    {
-        if (p.Loader != LoaderType.Forge || p.MinecraftVersion == null || p.LoaderVersion == null) return;
-        try
-        {
-            var versions = await LoaderCatalog.GetVersionsAsync(LoaderType.Forge, p.MinecraftVersion, ct);
-            if (versions.Any(v => v.Id == p.LoaderVersion)) return;
-            var match = versions.FirstOrDefault(v => v.Id.StartsWith(p.LoaderVersion + "-", StringComparison.Ordinal));
-            if (match != null) config.LoaderVersion = match.Id;
-        }
-        catch (Exception)
-        {
-        }
-    }
-
-    public static async Task<Instance> ImportAsync(PrismInstance p, IProgressSink sink, CancellationToken ct)
-    {
-        var config = Clone(p.Template);
-        await ResolveLoaderVersionAsync(p, config, ct);
-        var instance = InstanceStore.Create(config);
-        try
-        {
-            if (p.GameDir != null) await CopyTreeAsync(p.GameDir, instance.GameDir, sink, ct);
-            if (p.IconFile != null) File.Copy(p.IconFile, instance.IconPath, true);
-            instance.Save();
-            return instance;
-        }
-        catch
-        {
-            try
-            {
-                Directory.Delete(instance.Dir, true);
-            }
-            catch (IOException)
-            {
-            }
-            throw;
-        }
-    }
-
-    static async Task CopyTreeAsync(string source, string target, IProgressSink sink, CancellationToken ct)
-    {
-        var files = Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories).ToList();
-        long total = 0;
-        foreach (var f in files)
-        {
-            try { total += new FileInfo(f).Length; } catch (IOException) { }
-        }
-        long done = 0;
-        var buffer = new byte[1 << 20];
-        foreach (var file in files)
-        {
-            ct.ThrowIfCancellationRequested();
-            var rel = Path.GetRelativePath(source, file);
-            var dst = Path.Combine(target, rel);
-            Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-            try
-            {
-                await using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                await using (var output = File.Create(dst))
-                {
-                    int read;
-                    while ((read = await input.ReadAsync(buffer, ct)) > 0)
-                    {
-                        await output.WriteAsync(buffer.AsMemory(0, read), ct);
-                        done += read;
-                        if (total > 0) sink.Progress((double)done / total);
-                    }
-                }
-                File.SetLastWriteTimeUtc(dst, File.GetLastWriteTimeUtc(file));
-            }
-            catch (IOException e)
-            {
-                sink.Log(rel + ": " + e.Message);
-            }
-            catch (UnauthorizedAccessException e)
-            {
-                sink.Log(rel + ": " + e.Message);
-            }
-        }
-        foreach (var dir in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
-            Directory.CreateDirectory(Path.Combine(target, Path.GetRelativePath(source, dir)));
-    }
-
-    public static long DirectorySize(string? path, CancellationToken ct)
-    {
-        if (path == null || !Directory.Exists(path)) return 0;
-        long size = 0;
-        try
-        {
-            foreach (var file in new DirectoryInfo(path).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
-            {
-                ct.ThrowIfCancellationRequested();
-                size += file.Length;
-            }
-        }
-        catch (IOException)
-        {
-        }
-        return size;
-    }
-
-    static InstanceConfig Clone(InstanceConfig c) =>
-        System.Text.Json.JsonSerializer.Deserialize<InstanceConfig>(System.Text.Json.JsonSerializer.Serialize(c, JsonUtil.Options), JsonUtil.Options)!;
-
-    static string? FindImage(string dir, string name)
+    public static string? FindImage(string dir, string name)
     {
         if (!Directory.Exists(dir)) return null;
         foreach (var ext in new[] { ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".ico" })

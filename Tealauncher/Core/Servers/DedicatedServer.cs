@@ -247,7 +247,7 @@ public static class ServerInstaller
         var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            var byHash = jars.ToDictionary(j => Net.Sha1Of(j), j => j, StringComparer.OrdinalIgnoreCase);
+            var byHash = jars.GroupBy(Net.Sha1Of, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
             var found = new Dictionary<string, ContentFile>(StringComparer.OrdinalIgnoreCase);
             foreach (var chunk in byHash.Keys.Chunk(200))
                 foreach (var (h, f) in await ModrinthSource.Instance.LookupBySha1Async(chunk, ct)) found[h] = f;
@@ -260,7 +260,7 @@ public static class ServerInstaller
                     if (p.Str("id") is { } id) sides[id] = p.Str("server_side") ?? "";
             }
             foreach (var (hash, file) in found)
-                if (sides.GetValueOrDefault(file.ProjectId) == "unsupported") result.Add(byHash[hash]);
+                if (sides.GetValueOrDefault(file.ProjectId) == "unsupported") result.UnionWith(byHash[hash]);
         }
         catch (Exception)
         {
@@ -321,7 +321,9 @@ public static class ServerInstaller
     {
         var fix = Log4jFix(server.Config.MinecraftVersion);
         if (fix.Url == null) return;
-        await Net.DownloadFileAsync(new DownloadItem(fix.Url, Path.Combine(server.GameDir, fix.File!), fix.Sha1), ct);
+        var path = Path.Combine(server.GameDir, fix.File!);
+        if (File.Exists(path) && string.Equals(Net.Sha1Of(path), fix.Sha1, StringComparison.OrdinalIgnoreCase)) return;
+        await Net.DownloadFileAsync(new DownloadItem(fix.Url, path, fix.Sha1), ct);
     }
 
     public static List<string> LaunchArgs(ServerInstance server)

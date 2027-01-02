@@ -55,15 +55,7 @@ public partial class FileEntryViewModel : ViewModelBase
         }
     }
 
-    public string SizeText => IsDirectory && Size == 0 ? Loc.T("files_folder") : FormatSize(Size);
-
-    public static string FormatSize(long size) => size switch
-    {
-        < 1024 => $"{size} B",
-        < 1024 * 1024 => $"{size / 1024.0:0.#} KB",
-        < 1024L * 1024 * 1024 => $"{size / 1024.0 / 1024.0:0.#} MB",
-        _ => $"{size / 1024.0 / 1024.0 / 1024.0:0.##} GB"
-    };
+    public string SizeText => IsDirectory && Size == 0 ? Loc.T("files_folder") : FileSize.Text(Size);
 
     public string ModifiedText => Modified.ToString("dd.MM.yyyy HH:mm");
 
@@ -132,7 +124,7 @@ public partial class FolderPageViewModel : PageViewModel
     public string FolderPath => _instance.Instance.Subfolder(_folder);
     public ObservableCollection<FileEntryViewModel> Items { get; } = [];
 
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasSelection))] private FileEntryViewModel? _selectedItem;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasSelection), nameof(CanBackup))] private FileEntryViewModel? _selectedItem;
     [ObservableProperty] private string _filter = "";
     [ObservableProperty] private string _summary = "";
     [ObservableProperty] private string _updateStatus = "";
@@ -187,7 +179,7 @@ public partial class FolderPageViewModel : PageViewModel
         var entries = new List<FileEntryViewModel>();
         var icon = IconKind;
         if (FolderKind is FolderKind.Worlds or FolderKind.Packs)
-            entries.AddRange(Directory.GetDirectories(dir).Select(d => new FileEntryViewModel(d, true, CanToggle && FolderKind != FolderKind.Worlds, icon)));
+            entries.AddRange(Directory.GetDirectories(dir).Where(d => !Path.GetFileName(d).StartsWith(".restore-", StringComparison.Ordinal)).Select(d => new FileEntryViewModel(d, true, CanToggle && FolderKind != FolderKind.Worlds, icon)));
         if (FolderKind != FolderKind.Worlds)
             entries.AddRange(Directory.GetFiles(dir)
                 .Where(f => !f.EndsWith(".part") && !f.EndsWith(".tmp") && (FolderKind != FolderKind.Screenshots || IsImage(f)) && !(FolderKind == FolderKind.Mods && Core.Bridge.TealMod.IsManaged(f)))
@@ -418,19 +410,89 @@ public partial class FolderPageViewModel : PageViewModel
         await _instance.Main.LaunchAsync(_instance, joinWorld: Path.GetFileName(item.FullPath));
     }
 
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(CanBackup))] private bool _backingUp;
+
+    public bool CanBackup => HasSelection && !BackingUp;
+
+    [RelayCommand]
+    private Task BackupWorld() => SelectedItem is not { } item ? Task.CompletedTask : WorldWorkAsync(() =>
+    {
+        var path = Core.Instances.WorldBackups.Create(_instance.Instance.GameDir, item.FullPath);
+        return Loc.T("world_backupDone", FileSize.Text(new FileInfo(path).Length));
+    });
+
+    [RelayCommand]
+    private async Task RestoreWorld()
+    {
+        if (SelectedItem is not { } item) return;
+        var gameDir = _instance.Instance.GameDir;
+        var backups = Core.Instances.WorldBackups.Of(gameDir, Path.GetFileName(item.FullPath));
+        if (backups.Count == 0)
+        {
+            await Dialogs.Info(Loc.T("world_restore"), Loc.T("world_noBackups", item.Title));
+            return;
+        }
+        var pick = await Dialogs.Pick(Loc.T("world_restore"), Loc.T("world_restoreText", item.Title),
+            backups.Select(b => $"{b.Time:dd.MM.yyyy HH:mm}, {FileSize.Text(b.Size)}{(b.Auto ? ", " + Loc.T("world_backupAuto") : "")}").ToList(), Loc.T("world_restoreButton"));
+        if (pick < 0) return;
+        await WorldWorkAsync(() =>
+        {
+            Core.Instances.WorldBackups.Restore(gameDir, backups[pick]);
+            return Loc.T("world_restoreDone");
+        });
+    }
+
+    async Task WorldWorkAsync(Func<string> work)
+    {
+        if (BackingUp) return;
+        if (_instance.IsRunning)
+        {
+            await Dialogs.Info(Loc.T("common_error"), Loc.T("error_instanceRunning"));
+            return;
+        }
+        BackingUp = true;
+        UpdateStatus = Loc.T("world_backupWorking");
+        try
+        {
+            UpdateStatus = await Task.Run(work);
+        }
+        catch (Exception e)
+        {
+            UpdateStatus = "";
+            await Dialogs.Error(Loc.T("common_error"), e.Message);
+        }
+        finally
+        {
+            BackingUp = false;
+        }
+        Refresh();
+    }
+
     [RelayCommand]
     private async Task CopyWorld()
     {
         if (SelectedItem is not { } item) return;
         var name = await Dialogs.Prompt(Loc.T("world_copyTitle"), Loc.T("world_copyName"), Path.GetFileName(item.FullPath) + " - copy");
         if (string.IsNullOrWhiteSpace(name)) return;
+        if (!SafePaths.IsPlainFileName(name.Trim()))
+        {
+            await Dialogs.Error(Loc.T("common_error"), Loc.T("security_badFileName", name.Trim()));
+            return;
+        }
         var target = Path.Combine(FolderPath, name.Trim());
         if (Directory.Exists(target))
         {
             await Dialogs.Error(Loc.T("common_error"), Loc.T("files_exists", name));
             return;
         }
-        await Task.Run(() => CopyDirectory(item.FullPath, target));
+        try
+        {
+            await Task.Run(() => CopyDirectory(item.FullPath, target));
+        }
+        catch (Exception e)
+        {
+            await Dialogs.Error(Loc.T("common_error"), e.Message);
+        }
         Refresh();
     }
 
@@ -441,6 +503,11 @@ public partial class FolderPageViewModel : PageViewModel
         var ext = item.IsDirectory ? "" : Path.GetExtension(item.Name);
         var name = await Dialogs.Prompt(Loc.T("files_renameTitle"), Loc.T("files_renameName"), Path.GetFileNameWithoutExtension(item.Name));
         if (string.IsNullOrWhiteSpace(name)) return;
+        if (!SafePaths.IsPlainFileName(name.Trim() + ext))
+        {
+            await Dialogs.Error(Loc.T("common_error"), Loc.T("security_badFileName", name.Trim()));
+            return;
+        }
         var target = Path.Combine(FolderPath, name.Trim() + ext + (item.IsEnabled ? "" : ".disabled"));
         try
         {
@@ -493,7 +560,7 @@ public partial class FolderPageViewModel : PageViewModel
                 if (File.Exists(path))
                 {
                     if (FolderKind == FolderKind.Worlds && path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-                        System.IO.Compression.ZipFile.ExtractToDirectory(path, Path.Combine(target, Path.GetFileNameWithoutExtension(path)), true);
+                        Core.Instances.WorldBackups.Unpack(path, target, MainWindowViewModel.FreeName(target, Path.GetFileNameWithoutExtension(path)));
                     else
                         File.Copy(path, Path.Combine(target, Path.GetFileName(path)), true);
                 }

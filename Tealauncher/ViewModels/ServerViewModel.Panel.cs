@@ -122,7 +122,7 @@ public partial class ServerViewModel
     {
         if (_process is { } p)
         {
-            MemoryText = FileEntryHelpers.Size(p.MemoryBytes);
+            MemoryText = FileSize.Text(p.MemoryBytes);
             var up = DateTimeOffset.Now - p.Started;
             UptimeText = up.TotalHours >= 1 ? $"{(int)up.TotalHours} ч {up.Minutes} мин" : $"{up.Minutes} мин {up.Seconds} с";
         }

@@ -57,6 +57,37 @@ public partial class SharedPictureViewModel : ViewModelBase
     }
 }
 
+public partial class PackInstall : ViewModelBase
+{
+    readonly CancellationTokenSource _cts = new();
+    readonly TaskCompletionSource _finished = new();
+
+    public CancellationToken Token => _cts.Token;
+    public Task Finished => _finished.Task;
+
+    [ObservableProperty] private string _status = "";
+    [ObservableProperty] private string _percentText = "";
+    [ObservableProperty] private double _percent;
+    [ObservableProperty] private bool _isIndeterminate = true;
+
+    public void Show(string status, double fraction)
+    {
+        Status = Token.IsCancellationRequested ? Loc.T("share_cancelling") : status;
+        IsIndeterminate = fraction < 0;
+        Percent = Math.Clamp(fraction, 0, 1) * 100;
+        PercentText = fraction < 0 ? "" : $"{Percent:0}%";
+    }
+
+    public void Finish() => _finished.TrySetResult();
+
+    [RelayCommand]
+    private void Cancel()
+    {
+        _cts.Cancel();
+        Status = Loc.T("share_cancelling");
+    }
+}
+
 public partial class SharedPackViewModel : ViewModelBase
 {
     const int PictureWidth = 256;
@@ -76,6 +107,7 @@ public partial class SharedPackViewModel : ViewModelBase
         if (data.Long("missing") is > 0 and var missing) InfoText += "\n" + Loc.T("share_notFound", missing);
         CanInstall = !author.Equals(social.MyName, StringComparison.OrdinalIgnoreCase);
         Installed = social.FindPack(Id) != null;
+        if (social.InstallOf(Id) is { } running) _ = FollowAsync(running);
         if (data.Str("picture") is not { } picture) return;
         PicturePath = SocialApi.PicturePath(picture);
         _ = LoadAsync(PicturePath);
@@ -88,11 +120,21 @@ public partial class SharedPackViewModel : ViewModelBase
     public string? PicturePath { get; }
     public string InfoText { get; }
     public bool CanInstall { get; }
+    public bool ShowButton => CanInstall && Install == null;
     public string ButtonText => Loc.T(Busy ? "share_installing" : Installed ? "share_open" : "share_install");
 
     [ObservableProperty] private Bitmap? _picture;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ButtonText))] private bool _installed;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ButtonText))] private bool _busy;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowButton))] private PackInstall? _install;
+
+    async Task FollowAsync(PackInstall running)
+    {
+        Install = running;
+        await running.Finished;
+        Installed = _social.FindPack(Id) != null;
+        Install = null;
+    }
 
     async Task LoadAsync(string path)
     {
@@ -100,7 +142,7 @@ public partial class SharedPackViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task Install()
+    private async Task Start()
     {
         Busy = true;
         try
@@ -110,12 +152,13 @@ public partial class SharedPackViewModel : ViewModelBase
         finally
         {
             Installed = _social.FindPack(Id) != null;
+            Install = null;
             Busy = false;
         }
     }
 }
 
-public partial class AttachmentsViewModel(MainWindowViewModel main) : ViewModelBase
+public partial class AttachmentsViewModel(MainWindowViewModel main, bool allowPacks = true) : ViewModelBase
 {
     const long MaxFile = 20 * 1024 * 1024;
 
@@ -128,6 +171,7 @@ public partial class AttachmentsViewModel(MainWindowViewModel main) : ViewModelB
     [ObservableProperty] private string _error = "";
     [ObservableProperty] private bool _busy;
 
+    public bool AllowPacks => allowPacks;
     public bool HasPicture => Picture != null;
     public bool HasPack => Pack != null;
     public bool HasAny => HasPicture || HasPack;

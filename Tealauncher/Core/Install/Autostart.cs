@@ -17,6 +17,8 @@ public static class Autostart
 
     static string Command(string exe) => $"\"{exe}\" {Argument}";
 
+    static string ExeOf(string command) => command.StartsWith('"') && command.IndexOf('"', 1) is > 0 and var end ? command[1..end] : command;
+
     static string? Registered
     {
         get
@@ -57,7 +59,7 @@ public static class Autostart
         try
         {
             if (AppPaths.IsPortable || CurrentExe is not { } exe) return;
-            if (Registered is not { Length: > 0 } saved || saved == Command(exe)) return;
+            if (Registered is not { Length: > 0 } saved || saved == Command(exe) || File.Exists(ExeOf(saved))) return;
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, true);
             key?.SetValue(ValueName, Command(exe));
         }

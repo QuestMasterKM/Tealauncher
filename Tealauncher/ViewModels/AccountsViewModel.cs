@@ -4,7 +4,7 @@ using Tealauncher.Core.Accounts;
 
 namespace Tealauncher.ViewModels;
 
-public partial class AccountsViewModel(MainWindowViewModel main) : ViewModelBase
+public partial class AccountsViewModel(MainWindowViewModel main) : ViewModelBase, Services.IOverlayGuard
 {
     public MainWindowViewModel Main { get; } = main;
     public System.Collections.ObjectModel.ObservableCollection<Account> Accounts => Main.Accounts;
@@ -25,6 +25,13 @@ public partial class AccountsViewModel(MainWindowViewModel main) : ViewModelBase
     [ObservableProperty] private string _verifyCode = "";
 
     public event Action<string>? LoggedIn;
+
+    public bool HasUnsavedChanges => NeedVerify || IsForgot && CodeSent;
+    public bool CanSave => false;
+
+    public void Save()
+    {
+    }
 
     partial void OnNeedVerifyChanged(bool value) => RaiseForgot();
 

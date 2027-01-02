@@ -25,368 +25,376 @@
       </Border>
     </DataTemplate>
   </UserControl.Resources>
-  <Panel>
-    <Grid ColumnDefinitions="190,*,Auto" IsVisible="{Binding Social.IsLoggedIn}">
-      <DockPanel Margin="10,12,6,12">
-        <Panel DockPanel.Dock="Bottom" IsVisible="{Binding Social.HasStats}">
-          <ContentControl Classes="tightonly">
-            <TextBlock Text="{Binding Social.StatsText}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="12,8,4,0" />
-          </ContentControl>
-        </Panel>
-        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="12,8,4,0" IsVisible="{Binding !Social.IsConnected}">
-          <Border Width="9" Height="9" Background="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding Social.ConnectionText}" Classes="muted" FontSize="12" TextWrapping="Wrap" MaxWidth="140" />
-        </StackPanel>
-        <StackPanel Spacing="2">
-      <Button Classes="section" Classes.on="{Binding IsFeed}" Command="{Binding OpenCommand}" CommandParameter="feed">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{l:T community_feed}" TextTrimming="CharacterEllipsis" />
-        </Grid>
-      </Button>
-      <Button Classes="section" Classes.on="{Binding IsMyPage}" Command="{Binding OpenCommand}" CommandParameter="page">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{l:T community_myPage}" TextTrimming="CharacterEllipsis" />
-        </Grid>
-      </Button>
-      <Button Classes="section" Classes.on="{Binding IsMessages}" Command="{Binding OpenCommand}" CommandParameter="messages">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{l:T community_messages}" TextTrimming="CharacterEllipsis" />
-          <Border Grid.Column="1" Classes="count" IsVisible="{Binding Social.UnreadMessages}">
-            <TextBlock Text="{Binding Social.UnreadMessages}" />
-          </Border>
-        </Grid>
-      </Button>
-      <Button Classes="section" Classes.on="{Binding IsFriends}" Command="{Binding OpenCommand}" CommandParameter="friends">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{l:T community_friends}" TextTrimming="CharacterEllipsis" />
-        </Grid>
-      </Button>
-      <Button Classes="section" Classes.on="{Binding IsRequests}" Command="{Binding OpenCommand}" CommandParameter="requests">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{l:T community_requests}" TextTrimming="CharacterEllipsis" />
-          <Border Grid.Column="1" Classes="count" IsVisible="{Binding Social.IncomingRequests}">
-            <TextBlock Text="{Binding Social.IncomingRequests}" />
-          </Border>
-        </Grid>
-      </Button>
-      <Button Classes="section" Classes.on="{Binding IsSettings}" Command="{Binding OpenCommand}" CommandParameter="settings">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{l:T community_settings}" TextTrimming="CharacterEllipsis" />
-        </Grid>
-      </Button>
-        </StackPanel>
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Padding="24,8" IsVisible="{Binding Main.IsBusy}">
+      <DockPanel>
+        <ProgressBar DockPanel.Dock="Left" Width="200" Minimum="0" Maximum="100" Value="{Binding Main.Progress}" IsIndeterminate="{Binding Main.IsProgressIndeterminate}" VerticalAlignment="Center" Margin="0,0,12,0" />
+        <TextBlock Text="{Binding Main.StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
       </DockPanel>
+    </Border>
+    <Panel>
+      <Grid ColumnDefinitions="190,*,Auto" IsVisible="{Binding Social.IsLoggedIn}">
+        <DockPanel Margin="10,12,6,12">
+          <Panel DockPanel.Dock="Bottom" IsVisible="{Binding Social.HasStats}">
+            <ContentControl Classes="tightonly">
+              <TextBlock Text="{Binding Social.StatsText}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="12,8,4,0" />
+            </ContentControl>
+          </Panel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="12,8,4,0" IsVisible="{Binding !Social.IsConnected}">
+            <Border Width="9" Height="9" Background="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Social.ConnectionText}" Classes="muted" FontSize="12" TextWrapping="Wrap" MaxWidth="140" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+        <Button Classes="section" Classes.on="{Binding IsFeed}" Command="{Binding OpenCommand}" CommandParameter="feed">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{l:T community_feed}" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </Button>
+        <Button Classes="section" Classes.on="{Binding IsMyPage}" Command="{Binding OpenCommand}" CommandParameter="page">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{l:T community_myPage}" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </Button>
+        <Button Classes="section" Classes.on="{Binding IsMessages}" Command="{Binding OpenCommand}" CommandParameter="messages">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{l:T community_messages}" TextTrimming="CharacterEllipsis" />
+            <Border Grid.Column="1" Classes="count" IsVisible="{Binding Social.UnreadMessages}">
+              <TextBlock Text="{Binding Social.UnreadMessages}" />
+            </Border>
+          </Grid>
+        </Button>
+        <Button Classes="section" Classes.on="{Binding IsFriends}" Command="{Binding OpenCommand}" CommandParameter="friends">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{l:T community_friends}" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </Button>
+        <Button Classes="section" Classes.on="{Binding IsRequests}" Command="{Binding OpenCommand}" CommandParameter="requests">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{l:T community_requests}" TextTrimming="CharacterEllipsis" />
+            <Border Grid.Column="1" Classes="count" IsVisible="{Binding Social.IncomingRequests}">
+              <TextBlock Text="{Binding Social.IncomingRequests}" />
+            </Border>
+          </Grid>
+        </Button>
+        <Button Classes="section" Classes.on="{Binding IsSettings}" Command="{Binding OpenCommand}" CommandParameter="settings">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{l:T community_settings}" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </Button>
+          </StackPanel>
+        </DockPanel>
 
-      <v:FeedView Grid.Column="1" DataContext="{Binding Posts}" IsVisible="{Binding #Root.((vm:CommunityViewModel)DataContext).IsFeed}" />
+        <v:FeedView Grid.Column="1" DataContext="{Binding Posts}" IsVisible="{Binding #Root.((vm:CommunityViewModel)DataContext).IsFeed}" />
 
-      <ScrollViewer Grid.Column="1" IsVisible="{Binding IsPage}">
-        <Panel Margin="6,12,12,12">
-          <TextBlock Text="{Binding ProfileError}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Margin="20,80" IsVisible="{Binding HasError}" />
-          <StackPanel Spacing="10" IsVisible="{Binding HasProfile}">
-            <Border Classes="panel" Padding="0" ClipToBounds="True">
-              <StackPanel>
-                <c:ProfileCover Height="150" Picture="{Binding Profile.CoverPicture}" />
-                <Grid ColumnDefinitions="Auto,*,Auto" Margin="14">
-                  <c:PlayerFace Username="{Binding Profile.Username}" Width="76" Height="76" VerticalAlignment="Top" />
-                  <StackPanel Grid.Column="1" Margin="14,0" Spacing="3" VerticalAlignment="Center">
-                    <SelectableTextBlock Text="{Binding Profile.Username}" FontSize="19" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Profile.StatusText}" Foreground="{DynamicResource SuccessBrush}" FontSize="12" IsVisible="{Binding Profile.Online}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding Profile.StatusText}" Classes="muted" FontSize="12" IsVisible="{Binding !Profile.Online}" />
-                    <SelectableTextBlock Text="{Binding Profile.About}" TextWrapping="Wrap" IsVisible="{Binding Profile.HasAbout}" />
+        <ScrollViewer Grid.Column="1" IsVisible="{Binding IsPage}">
+          <Panel Margin="6,12,12,12">
+            <TextBlock Text="{Binding ProfileError}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Margin="20,80" IsVisible="{Binding HasError}" />
+            <StackPanel Spacing="10" IsVisible="{Binding HasProfile}">
+              <Border Classes="panel" Padding="0" ClipToBounds="True">
+                <StackPanel>
+                  <c:ProfileCover Height="150" Picture="{Binding Profile.CoverPicture}" />
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="14">
+                    <c:PlayerFace Username="{Binding Profile.Username}" Width="76" Height="76" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Margin="14,0" Spacing="3" VerticalAlignment="Center">
+                      <SelectableTextBlock Text="{Binding Profile.Username}" FontSize="19" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Profile.StatusText}" Foreground="{DynamicResource SuccessBrush}" FontSize="12" IsVisible="{Binding Profile.Online}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Profile.StatusText}" Classes="muted" FontSize="12" IsVisible="{Binding !Profile.Online}" />
+                      <SelectableTextBlock Text="{Binding Profile.About}" TextWrapping="Wrap" IsVisible="{Binding Profile.HasAbout}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
+                      <Button Classes="wide" Content="{l:T profile_edit}" Command="{Binding OpenCommand}" CommandParameter="settings" IsVisible="{Binding Profile.IsSelf}" />
+                      <Button Classes="wide accent" Content="{l:T friends_chat}" Command="{Binding WriteCommand}" CommandParameter="{Binding Profile.Username}" IsVisible="{Binding Profile.IsFriend}" />
+                      <Button Classes="wide accent" Content="{l:T friends_add}" Command="{Binding AddCommand}" CommandParameter="{Binding Profile.Username}" IsVisible="{Binding Profile.CanAdd}" />
+                      <Button Classes="wide accent" Content="{l:T friends_accept}" Command="{Binding AcceptCommand}" CommandParameter="{Binding Profile.Username}" IsVisible="{Binding Profile.IsIncoming}" />
+                      <TextBlock Text="{l:T profile_requestSent}" Classes="muted" IsVisible="{Binding Profile.IsOutgoing}" />
+                      <Button Classes="wide" Content="{l:T profile_clear}" Command="{Binding ClearCommand}" IsVisible="{Binding CanClear}" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="panel" Padding="14">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Bottom" Text="{Binding Profile.Since}" Classes="muted" FontSize="12" Margin="0,10,0,0" />
+                  <WrapPanel>
+                    <StackPanel Margin="0,0,34,0" IsVisible="{Binding Profile.ShowTime}">
+                      <TextBlock Text="{Binding Profile.TotalText}" Classes="figure" />
+                      <TextBlock Text="{l:T profile_total}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,34,0" IsVisible="{Binding Profile.ShowTime}">
+                      <TextBlock Text="{Binding Profile.WeekText}" Classes="figure" />
+                      <TextBlock Text="{l:T profile_week}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,34,0" IsVisible="{Binding Profile.ShowPacks}">
+                      <TextBlock Text="{Binding Profile.PacksText}" Classes="figure" />
+                      <TextBlock Text="{Binding Profile.PacksLabel}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Profile.FriendsText}" Classes="figure" />
+                      <TextBlock Text="{Binding Profile.FriendsLabel}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+                  </WrapPanel>
+                </DockPanel>
+              </Border>
+
+              <Border Classes="panel" Padding="14" IsVisible="{Binding Profile.HasTop}">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="{l:T profile_top}" Classes="caption" />
+                  <ItemsControl ItemsSource="{Binding Profile.Top}" Margin="-4">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ProfilePackViewModel">
+                        <Border Background="{DynamicResource PanelDarkBrush}" CornerRadius="4" Padding="10" Margin="4">
+                          <Grid ColumnDefinitions="Auto,*">
+                            <c:PackPicture Kind="{Binding Kind}" Picture="{Binding Picture}" Width="50" Height="50" Radius="4" />
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="2">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Version}" />
+                              <TextBlock Text="{Binding Text}" Classes="muted" FontSize="12" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="panel" Padding="14">
+                <StackPanel Spacing="10">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{l:T profile_achievements}" Classes="caption" />
+                    <TextBlock Text="{Binding Profile.AchievementsCount}" Classes="muted" FontSize="14" />
                   </StackPanel>
-                  <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
-                    <Button Classes="wide" Content="{l:T profile_edit}" Command="{Binding OpenCommand}" CommandParameter="settings" IsVisible="{Binding Profile.IsSelf}" />
-                    <Button Classes="wide accent" Content="{l:T friends_chat}" Command="{Binding WriteCommand}" CommandParameter="{Binding Profile.Username}" IsVisible="{Binding Profile.IsFriend}" />
-                    <Button Classes="wide accent" Content="{l:T friends_add}" Command="{Binding AddCommand}" CommandParameter="{Binding Profile.Username}" IsVisible="{Binding Profile.CanAdd}" />
-                    <Button Classes="wide accent" Content="{l:T friends_accept}" Command="{Binding AcceptCommand}" CommandParameter="{Binding Profile.Username}" IsVisible="{Binding Profile.IsIncoming}" />
-                    <TextBlock Text="{l:T profile_requestSent}" Classes="muted" IsVisible="{Binding Profile.IsOutgoing}" />
-                    <Button Classes="wide" Content="{l:T profile_clear}" Command="{Binding ClearCommand}" IsVisible="{Binding CanClear}" />
-                  </StackPanel>
+                  <TextBlock Text="{l:T profile_noAchievements}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Profile.HasAchievements}" />
+                  <ItemsControl ItemsSource="{Binding Profile.Achievements}" IsVisible="{Binding Profile.HasAchievements}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel ItemWidth="172" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:AchievementViewModel">
+                        <StackPanel Margin="0,0,10,10">
+                          <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding DateText}" Classes="muted" FontSize="12" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Panel>
+        </ScrollViewer>
+
+        <Grid Grid.Column="1" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*" Margin="6,12,12,12" IsVisible="{Binding IsMessages}">
+          <Border Classes="panel people" Padding="4">
+            <Panel>
+              <TextBlock Text="{l:T community_noFriends}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="10" IsVisible="{Binding !Social.Friends.Count}" />
+              <ListBox ItemsSource="{Binding Social.Friends}" SelectedItem="{Binding Social.SelectedFriend}" Background="Transparent">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FriendViewModel">
+                    <Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent" Margin="-2,0">
+                      <Panel Width="38" Height="38">
+                      <c:PlayerFace Username="{Binding Username}" Width="34" Height="34" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                      <Border Width="11" Height="11" Background="{Binding StatusColor}" BorderBrush="{DynamicResource PanelBrush}" BorderThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                    </Panel>
+                      <StackPanel Grid.Column="1" Classes="names" Margin="12,0,6,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Username}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding StatusText}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <Border Grid.Column="2" Classes="count" IsVisible="{Binding HasUnread}">
+                        <TextBlock Text="{Binding Unread}" />
+                      </Border>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Panel>
+          </Border>
+          <Border Grid.Column="1" Classes="panel" Padding="12" Margin="10,0,0,0">
+            <v:ChatView />
+          </Border>
+        </Grid>
+
+        <ScrollViewer Grid.Column="1" IsVisible="{Binding IsFriends}">
+          <StackPanel Spacing="10" Margin="6,12,12,12">
+            <Border Classes="panel" Padding="14">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBox Text="{Binding Social.AddName}" Watermark="{l:T community_find}" MaxLength="16" KeyDown="OnFindKey" />
+                  <Button Grid.Column="1" Margin="6,0,0,0" Content="{l:T community_openPage}" Command="{Binding OpenPlayerCommand}" CommandParameter="{Binding Social.AddName}" />
+                  <Button Grid.Column="2" Classes="accent" Margin="6,0,0,0" Content="{l:T community_add}" Command="{Binding Social.AddFriendCommand}" />
                 </Grid>
+                <TextBlock Text="{Binding Social.Message}" Classes="muted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding Social.Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </StackPanel>
             </Border>
-
-            <Border Classes="panel" Padding="14">
-              <DockPanel>
-                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Profile.Since}" Classes="muted" FontSize="12" Margin="0,10,0,0" />
-                <WrapPanel>
-                  <StackPanel Margin="0,0,34,0" IsVisible="{Binding Profile.ShowTime}">
-                    <TextBlock Text="{Binding Profile.TotalText}" Classes="figure" />
-                    <TextBlock Text="{l:T profile_total}" Classes="muted" FontSize="12" />
-                  </StackPanel>
-                  <StackPanel Margin="0,0,34,0" IsVisible="{Binding Profile.ShowTime}">
-                    <TextBlock Text="{Binding Profile.WeekText}" Classes="figure" />
-                    <TextBlock Text="{l:T profile_week}" Classes="muted" FontSize="12" />
-                  </StackPanel>
-                  <StackPanel Margin="0,0,34,0" IsVisible="{Binding Profile.ShowPacks}">
-                    <TextBlock Text="{Binding Profile.PacksText}" Classes="figure" />
-                    <TextBlock Text="{Binding Profile.PacksLabel}" Classes="muted" FontSize="12" />
-                  </StackPanel>
-                  <StackPanel>
-                    <TextBlock Text="{Binding Profile.FriendsText}" Classes="figure" />
-                    <TextBlock Text="{Binding Profile.FriendsLabel}" Classes="muted" FontSize="12" />
-                  </StackPanel>
-                </WrapPanel>
-              </DockPanel>
-            </Border>
-
-            <Border Classes="panel" Padding="14" IsVisible="{Binding Profile.HasTop}">
-              <StackPanel Spacing="10">
-                <TextBlock Text="{l:T profile_top}" Classes="caption" />
-                <ItemsControl ItemsSource="{Binding Profile.Top}" Margin="-4">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <UniformGrid Columns="2" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ProfilePackViewModel">
-                      <Border Background="{DynamicResource PanelDarkBrush}" CornerRadius="4" Padding="10" Margin="4">
+            <TextBlock Text="{l:T community_noFriends}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Margin="20,40" IsVisible="{Binding !Social.Friends.Count}" />
+            <ItemsControl ItemsSource="{Binding Social.Friends}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FriendViewModel">
+                  <Border Classes="panel" Padding="12" Margin="0,0,0,6">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <Button Classes="player" Command="{Binding #Root.((vm:CommunityViewModel)DataContext).OpenPlayerCommand}" CommandParameter="{Binding Username}">
                         <Grid ColumnDefinitions="Auto,*">
-                          <c:PackPicture Kind="{Binding Kind}" Picture="{Binding Picture}" Width="50" Height="50" Radius="4" />
-                          <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Version}" />
-                            <TextBlock Text="{Binding Text}" Classes="muted" FontSize="12" />
+                          <Panel Width="46" Height="46">
+                      <c:PlayerFace Username="{Binding Username}" Width="42" Height="42" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                      <Border Width="11" Height="11" Background="{Binding StatusColor}" BorderBrush="{DynamicResource PanelBrush}" BorderThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                    </Panel>
+                          <StackPanel Grid.Column="1" Margin="14,0,8,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Username}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding StatusText}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" />
                           </StackPanel>
                         </Grid>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </Border>
-
-            <Border Classes="panel" Padding="14">
-              <StackPanel Spacing="10">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{l:T profile_achievements}" Classes="caption" />
-                  <TextBlock Text="{Binding Profile.AchievementsCount}" Classes="muted" FontSize="14" />
-                </StackPanel>
-                <TextBlock Text="{l:T profile_noAchievements}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !Profile.HasAchievements}" />
-                <ItemsControl ItemsSource="{Binding Profile.Achievements}" IsVisible="{Binding Profile.HasAchievements}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel ItemWidth="172" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:AchievementViewModel">
-                      <StackPanel Margin="0,0,10,10">
-                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding DateText}" Classes="muted" FontSize="12" />
+                      </Button>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Button Classes="accent" Content="{l:T friends_join}" Command="{Binding JoinCommand}" IsVisible="{Binding CanJoin}" />
+                        <Button Content="{l:T friends_invite}" Command="{Binding InviteCommand}" IsVisible="{Binding CanInvite}" />
+                        <Button Content="{l:T friends_chat}" Command="{Binding #Root.((vm:CommunityViewModel)DataContext).WriteCommand}" CommandParameter="{Binding Username}" />
+                        <Button Command="{Binding RemoveCommand}" ToolTip.Tip="{l:T friends_remove}">
+                          <c:AppIcon Kind="Delete" />
+                        </Button>
                       </StackPanel>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </Panel>
-      </ScrollViewer>
-
-      <Grid Grid.Column="1" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*" Margin="6,12,12,12" IsVisible="{Binding IsMessages}">
-        <Border Classes="panel people" Padding="4">
-          <Panel>
-            <TextBlock Text="{l:T community_noFriends}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="10" IsVisible="{Binding !Social.Friends.Count}" />
-            <ListBox ItemsSource="{Binding Social.Friends}" SelectedItem="{Binding Social.SelectedFriend}" Background="Transparent">
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:FriendViewModel">
-                  <Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent" Margin="-2,0">
-                    <Panel Width="38" Height="38">
-                    <c:PlayerFace Username="{Binding Username}" Width="34" Height="34" HorizontalAlignment="Left" VerticalAlignment="Top" />
-                    <Border Width="11" Height="11" Background="{Binding StatusColor}" BorderBrush="{DynamicResource PanelBrush}" BorderThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
-                  </Panel>
-                    <StackPanel Grid.Column="1" Classes="names" Margin="12,0,6,0" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Username}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Text="{Binding StatusText}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                    <Border Grid.Column="2" Classes="count" IsVisible="{Binding HasUnread}">
-                      <TextBlock Text="{Binding Unread}" />
-                    </Border>
-                  </Grid>
+                    </Grid>
+                  </Border>
                 </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ContentControl Classes="tightonly" Content="{Binding Social}" ContentTemplate="{StaticResource WorldCard}" HorizontalContentAlignment="Stretch" />
+          </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer Grid.Column="1" IsVisible="{Binding IsRequests}">
+          <StackPanel Margin="6,12,12,12">
+            <TextBlock Text="{l:T community_noRequests}" Classes="muted" TextAlignment="Center" Margin="20,40" IsVisible="{Binding !Social.Requests.Count}" />
+            <ItemsControl ItemsSource="{Binding Social.Requests}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RequestViewModel">
+                  <Border Classes="panel" Padding="12" Margin="0,0,0,6">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <Button Classes="player" Command="{Binding #Root.((vm:CommunityViewModel)DataContext).OpenPlayerCommand}" CommandParameter="{Binding Username}">
+                        <Grid ColumnDefinitions="Auto,*">
+                          <c:PlayerFace Username="{Binding Username}" Width="42" Height="42" />
+                          <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0,8,0" />
+                        </Grid>
+                      </Button>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Button Classes="accent" Content="{l:T friends_accept}" Command="{Binding AcceptCommand}" IsVisible="{Binding Incoming}" />
+                        <Button Content="{l:T community_decline}" Command="{Binding DeclineCommand}" IsVisible="{Binding Incoming}" />
+                        <Button Content="{l:T community_cancel}" Command="{Binding DeclineCommand}" IsVisible="{Binding Outgoing}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer Grid.Column="1" IsVisible="{Binding IsSettings}">
+          <Panel Margin="6,12,12,12">
+            <TextBlock Text="{Binding ProfileError}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Margin="20,80" IsVisible="{Binding HasError}" />
+            <StackPanel Spacing="10" IsVisible="{Binding HasProfile}">
+              <Border Classes="panel" Padding="14">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="{l:T profile_cover}" Classes="caption" />
+                  <c:ProfileCover Height="110" Picture="{Binding Profile.CoverPicture}" />
+                  <TextBlock Text="{l:T profile_coverHint}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="6" IsEnabled="{Binding !Saving}">
+                    <Button Content="{l:T profile_pickCover}" Command="{Binding PickCoverCommand}" />
+                    <Button Content="{l:T profile_removeCover}" Command="{Binding RemoveCoverCommand}" IsVisible="{Binding Profile.HasCover}" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
+                    <c:PlayerFace Username="{Binding Profile.Username}" Width="42" Height="42" />
+                    <TextBlock Text="{l:T profile_avatarHint}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+                    <Button Content="{l:T profile_changeSkin}" Command="{Binding ChangeSkinCommand}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <Border Classes="panel" Padding="14">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="{l:T profile_about}" Classes="caption" />
+                  <TextBox Text="{Binding EditAbout}" Watermark="{l:T profile_aboutWatermark}" MaxLength="200" TextWrapping="Wrap" />
+                  <TextBlock Text="{l:T profile_privacy}" Classes="caption" Margin="0,6,0,0" />
+                  <CheckBox Content="{l:T profile_hideTime}" IsChecked="{Binding HideTime}" />
+                  <CheckBox Content="{l:T profile_hidePacks}" IsChecked="{Binding HidePacks}" />
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button Classes="accent" Content="{l:T profile_save}" Command="{Binding SaveCommand}" IsEnabled="{Binding !Saving}" />
+                    <TextBlock Text="{Binding SettingsMessage}" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
           </Panel>
-        </Border>
-        <Border Grid.Column="1" Classes="panel" Padding="12" Margin="10,0,0,0">
-          <v:ChatView />
+        </ScrollViewer>
+
+        <Border Grid.Column="2" Classes="side" Width="262">
+          <ScrollViewer IsVisible="{Binding ShowSide}">
+            <StackPanel Spacing="10" Margin="0,12,12,12">
+              <Border Classes="panel" Padding="14" IsVisible="{Binding Social.HasStats}">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{l:T community_players}" Classes="caption" />
+                  <Grid ColumnDefinitions="*,*">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Social.PlayersTotal}" Classes="figure" />
+                      <TextBlock Text="{l:T community_playersTotal}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Social.PlayersOnline}" Classes="figure" Foreground="{DynamicResource SuccessBrush}" />
+                      <TextBlock Text="{l:T community_playersOnline}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <Border Classes="panel" Padding="14">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <TextBlock Text="{l:T community_onlineFriends}" Classes="caption" />
+                      <TextBlock Text="{Binding Social.OnlineFriends.Count}" Classes="muted" FontSize="14" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Padding="9,3" Content="{l:T community_add}" Command="{Binding OpenCommand}" CommandParameter="friends" />
+                  </Grid>
+                  <TextBlock Text="{l:T community_noOnline}" Classes="muted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding !Social.OnlineFriends.Count}" />
+                  <ItemsControl ItemsSource="{Binding Social.OnlineFriends}" IsVisible="{Binding Social.OnlineFriends.Count}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:FriendViewModel">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                          <Button Classes="player" Command="{Binding #Root.((vm:CommunityViewModel)DataContext).OpenPlayerCommand}" CommandParameter="{Binding Username}">
+                            <Grid ColumnDefinitions="Auto,*">
+                              <Panel Width="38" Height="38">
+                      <c:PlayerFace Username="{Binding Username}" Width="34" Height="34" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                      <Border Width="11" Height="11" Background="{Binding StatusColor}" BorderBrush="{DynamicResource PanelBrush}" BorderThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                    </Panel>
+                              <StackPanel Grid.Column="1" Margin="12,0,6,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Username}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding StatusText}" Classes="muted" FontSize="12" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                            </Grid>
+                          </Button>
+                          <Button Grid.Column="1" Classes="accent" Padding="9,4" Content="{l:T friends_join}" Command="{Binding JoinCommand}" IsVisible="{Binding CanJoin}" VerticalAlignment="Center" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+              <ContentControl Content="{Binding Social}" ContentTemplate="{StaticResource WorldCard}" HorizontalContentAlignment="Stretch" />
+            </StackPanel>
+          </ScrollViewer>
         </Border>
       </Grid>
 
-      <ScrollViewer Grid.Column="1" IsVisible="{Binding IsFriends}">
-        <StackPanel Spacing="10" Margin="6,12,12,12">
-          <Border Classes="panel" Padding="14">
-            <StackPanel Spacing="8">
-              <Grid ColumnDefinitions="*,Auto,Auto">
-                <TextBox Text="{Binding Social.AddName}" Watermark="{l:T community_find}" MaxLength="16" KeyDown="OnFindKey" />
-                <Button Grid.Column="1" Margin="6,0,0,0" Content="{l:T community_openPage}" Command="{Binding OpenPlayerCommand}" CommandParameter="{Binding Social.AddName}" />
-                <Button Grid.Column="2" Classes="accent" Margin="6,0,0,0" Content="{l:T community_add}" Command="{Binding Social.AddFriendCommand}" />
-              </Grid>
-              <TextBlock Text="{Binding Social.Message}" Classes="muted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding Social.Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-            </StackPanel>
-          </Border>
-          <TextBlock Text="{l:T community_noFriends}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Margin="20,40" IsVisible="{Binding !Social.Friends.Count}" />
-          <ItemsControl ItemsSource="{Binding Social.Friends}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:FriendViewModel">
-                <Border Classes="panel" Padding="12" Margin="0,0,0,6">
-                  <Grid ColumnDefinitions="*,Auto">
-                    <Button Classes="player" Command="{Binding #Root.((vm:CommunityViewModel)DataContext).OpenPlayerCommand}" CommandParameter="{Binding Username}">
-                      <Grid ColumnDefinitions="Auto,*">
-                        <Panel Width="46" Height="46">
-                    <c:PlayerFace Username="{Binding Username}" Width="42" Height="42" HorizontalAlignment="Left" VerticalAlignment="Top" />
-                    <Border Width="11" Height="11" Background="{Binding StatusColor}" BorderBrush="{DynamicResource PanelBrush}" BorderThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
-                  </Panel>
-                        <StackPanel Grid.Column="1" Margin="14,0,8,0" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Username}" FontWeight="SemiBold" />
-                          <TextBlock Text="{Binding StatusText}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                      </Grid>
-                    </Button>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                      <Button Classes="accent" Content="{l:T friends_join}" Command="{Binding JoinCommand}" IsVisible="{Binding CanJoin}" />
-                      <Button Content="{l:T friends_invite}" Command="{Binding InviteCommand}" IsVisible="{Binding CanInvite}" />
-                      <Button Content="{l:T friends_chat}" Command="{Binding #Root.((vm:CommunityViewModel)DataContext).WriteCommand}" CommandParameter="{Binding Username}" />
-                      <Button Command="{Binding RemoveCommand}" ToolTip.Tip="{l:T friends_remove}">
-                        <c:AppIcon Kind="Delete" />
-                      </Button>
-                    </StackPanel>
-                  </Grid>
-                </Border>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <ContentControl Classes="tightonly" Content="{Binding Social}" ContentTemplate="{StaticResource WorldCard}" HorizontalContentAlignment="Stretch" />
-        </StackPanel>
-      </ScrollViewer>
-
-      <ScrollViewer Grid.Column="1" IsVisible="{Binding IsRequests}">
-        <StackPanel Margin="6,12,12,12">
-          <TextBlock Text="{l:T community_noRequests}" Classes="muted" TextAlignment="Center" Margin="20,40" IsVisible="{Binding !Social.Requests.Count}" />
-          <ItemsControl ItemsSource="{Binding Social.Requests}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:RequestViewModel">
-                <Border Classes="panel" Padding="12" Margin="0,0,0,6">
-                  <Grid ColumnDefinitions="*,Auto">
-                    <Button Classes="player" Command="{Binding #Root.((vm:CommunityViewModel)DataContext).OpenPlayerCommand}" CommandParameter="{Binding Username}">
-                      <Grid ColumnDefinitions="Auto,*">
-                        <c:PlayerFace Username="{Binding Username}" Width="42" Height="42" />
-                        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0,8,0" />
-                      </Grid>
-                    </Button>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                      <Button Classes="accent" Content="{l:T friends_accept}" Command="{Binding AcceptCommand}" IsVisible="{Binding Incoming}" />
-                      <Button Content="{l:T community_decline}" Command="{Binding DeclineCommand}" IsVisible="{Binding Incoming}" />
-                      <Button Content="{l:T community_cancel}" Command="{Binding DeclineCommand}" IsVisible="{Binding Outgoing}" />
-                    </StackPanel>
-                  </Grid>
-                </Border>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-      </ScrollViewer>
-
-      <ScrollViewer Grid.Column="1" IsVisible="{Binding IsSettings}">
-        <Panel Margin="6,12,12,12">
-          <TextBlock Text="{Binding ProfileError}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Margin="20,80" IsVisible="{Binding HasError}" />
-          <StackPanel Spacing="10" IsVisible="{Binding HasProfile}">
-            <Border Classes="panel" Padding="14">
-              <StackPanel Spacing="10">
-                <TextBlock Text="{l:T profile_cover}" Classes="caption" />
-                <c:ProfileCover Height="110" Picture="{Binding Profile.CoverPicture}" />
-                <TextBlock Text="{l:T profile_coverHint}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
-                <StackPanel Orientation="Horizontal" Spacing="6" IsEnabled="{Binding !Saving}">
-                  <Button Content="{l:T profile_pickCover}" Command="{Binding PickCoverCommand}" />
-                  <Button Content="{l:T profile_removeCover}" Command="{Binding RemoveCoverCommand}" IsVisible="{Binding Profile.HasCover}" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
-                  <c:PlayerFace Username="{Binding Profile.Username}" Width="42" Height="42" />
-                  <TextBlock Text="{l:T profile_avatarHint}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
-                  <Button Content="{l:T profile_changeSkin}" Command="{Binding ChangeSkinCommand}" VerticalAlignment="Center" />
-                </StackPanel>
-              </StackPanel>
-            </Border>
-            <Border Classes="panel" Padding="14">
-              <StackPanel Spacing="10">
-                <TextBlock Text="{l:T profile_about}" Classes="caption" />
-                <TextBox Text="{Binding EditAbout}" Watermark="{l:T profile_aboutWatermark}" MaxLength="200" TextWrapping="Wrap" />
-                <TextBlock Text="{l:T profile_privacy}" Classes="caption" Margin="0,6,0,0" />
-                <CheckBox Content="{l:T profile_hideTime}" IsChecked="{Binding HideTime}" />
-                <CheckBox Content="{l:T profile_hidePacks}" IsChecked="{Binding HidePacks}" />
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <Button Classes="accent" Content="{l:T profile_save}" Command="{Binding SaveCommand}" IsEnabled="{Binding !Saving}" />
-                  <TextBlock Text="{Binding SettingsMessage}" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" />
-                </StackPanel>
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </Panel>
-      </ScrollViewer>
-
-      <Border Grid.Column="2" Classes="side" Width="262">
-        <ScrollViewer IsVisible="{Binding ShowSide}">
-          <StackPanel Spacing="10" Margin="0,12,12,12">
-            <Border Classes="panel" Padding="14" IsVisible="{Binding Social.HasStats}">
-              <StackPanel Spacing="8">
-                <TextBlock Text="{l:T community_players}" Classes="caption" />
-                <Grid ColumnDefinitions="*,*">
-                  <StackPanel>
-                    <TextBlock Text="{Binding Social.PlayersTotal}" Classes="figure" />
-                    <TextBlock Text="{l:T community_playersTotal}" Classes="muted" FontSize="12" />
-                  </StackPanel>
-                  <StackPanel Grid.Column="1">
-                    <TextBlock Text="{Binding Social.PlayersOnline}" Classes="figure" Foreground="{DynamicResource SuccessBrush}" />
-                    <TextBlock Text="{l:T community_playersOnline}" Classes="muted" FontSize="12" />
-                  </StackPanel>
-                </Grid>
-              </StackPanel>
-            </Border>
-            <Border Classes="panel" Padding="14">
-              <StackPanel Spacing="10">
-                <Grid ColumnDefinitions="*,Auto">
-                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <TextBlock Text="{l:T community_onlineFriends}" Classes="caption" />
-                    <TextBlock Text="{Binding Social.OnlineFriends.Count}" Classes="muted" FontSize="14" />
-                  </StackPanel>
-                  <Button Grid.Column="1" Padding="9,3" Content="{l:T community_add}" Command="{Binding OpenCommand}" CommandParameter="friends" />
-                </Grid>
-                <TextBlock Text="{l:T community_noOnline}" Classes="muted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding !Social.OnlineFriends.Count}" />
-                <ItemsControl ItemsSource="{Binding Social.OnlineFriends}" IsVisible="{Binding Social.OnlineFriends.Count}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:FriendViewModel">
-                      <Grid ColumnDefinitions="*,Auto" Margin="0,5">
-                        <Button Classes="player" Command="{Binding #Root.((vm:CommunityViewModel)DataContext).OpenPlayerCommand}" CommandParameter="{Binding Username}">
-                          <Grid ColumnDefinitions="Auto,*">
-                            <Panel Width="38" Height="38">
-                    <c:PlayerFace Username="{Binding Username}" Width="34" Height="34" HorizontalAlignment="Left" VerticalAlignment="Top" />
-                    <Border Width="11" Height="11" Background="{Binding StatusColor}" BorderBrush="{DynamicResource PanelBrush}" BorderThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
-                  </Panel>
-                            <StackPanel Grid.Column="1" Margin="12,0,6,0" VerticalAlignment="Center">
-                              <TextBlock Text="{Binding Username}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                              <TextBlock Text="{Binding StatusText}" Classes="muted" FontSize="12" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                          </Grid>
-                        </Button>
-                        <Button Grid.Column="1" Classes="accent" Padding="9,4" Content="{l:T friends_join}" Command="{Binding JoinCommand}" IsVisible="{Binding CanJoin}" VerticalAlignment="Center" />
-                      </Grid>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </Border>
-            <ContentControl Content="{Binding Social}" ContentTemplate="{StaticResource WorldCard}" HorizontalContentAlignment="Stretch" />
-          </StackPanel>
-        </ScrollViewer>
-      </Border>
-    </Grid>
-
-    <StackPanel IsVisible="{Binding !Social.IsLoggedIn}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" MaxWidth="420">
-      <c:AppIcon Kind="Friends" Width="48" Height="48" HorizontalAlignment="Center" />
-      <TextBlock Text="{l:T friends_loginTitle}" Classes="header" HorizontalAlignment="Center" />
-      <TextBlock Text="{l:T friends_loginText}" TextWrapping="Wrap" TextAlignment="Center" Classes="muted" Width="400" />
-      <Button Classes="accent" HorizontalAlignment="Center" Content="{l:T friends_loginButton}" Command="{Binding LogInCommand}" />
-    </StackPanel>
-  </Panel>
+      <StackPanel IsVisible="{Binding !Social.IsLoggedIn}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" MaxWidth="420">
+        <c:AppIcon Kind="Friends" Width="48" Height="48" HorizontalAlignment="Center" />
+        <TextBlock Text="{l:T friends_loginTitle}" Classes="header" HorizontalAlignment="Center" />
+        <TextBlock Text="{l:T friends_loginText}" TextWrapping="Wrap" TextAlignment="Center" Classes="muted" Width="400" />
+        <Button Classes="accent" HorizontalAlignment="Center" Content="{l:T friends_loginButton}" Command="{Binding LogInCommand}" />
+      </StackPanel>
+    </Panel>
+  </DockPanel>
 </UserControl>

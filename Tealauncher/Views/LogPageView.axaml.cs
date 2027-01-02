@@ -1,62 +1,40 @@
-using System.Collections.Specialized;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Threading;
 using Tealauncher.ViewModels;
 
 namespace Tealauncher.Views;
 
 public partial class LogPageView : UserControl
 {
-    LogPageViewModel? _vm;
-    int _searchIndex = -1;
-
     public LogPageView()
     {
         InitializeComponent();
     }
 
-    protected override void OnDataContextChanged(EventArgs e)
-    {
-        base.OnDataContextChanged(e);
-        if (_vm != null) _vm.Lines.CollectionChanged -= OnLinesChanged;
-        _vm = DataContext as LogPageViewModel;
-        if (_vm != null)
-        {
-            _vm.Lines.CollectionChanged += OnLinesChanged;
-            Dispatcher.UIThread.Post(ScrollToEnd, DispatcherPriority.Background);
-        }
-    }
+    LogPageViewModel? Vm => DataContext as LogPageViewModel;
 
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    async Task CopyAsync(string text)
     {
-        base.OnDetachedFromVisualTree(e);
-        if (_vm != null) _vm.Lines.CollectionChanged -= OnLinesChanged;
-        _vm = null;
-    }
-
-    void OnLinesChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (_vm?.AutoScroll == true && e.Action == NotifyCollectionChangedAction.Add)
-            Dispatcher.UIThread.Post(ScrollToEnd, DispatcherPriority.Background);
-    }
-
-    void ScrollToEnd()
-    {
-        if (_vm == null || _vm.Lines.Count == 0) return;
-        LogList.ScrollIntoView(_vm.Lines.Count - 1);
+        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard) await clipboard.SetTextAsync(text);
     }
 
     async void OnCopy(object? sender, RoutedEventArgs e)
     {
-        if (_vm == null) return;
-        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
-        if (clipboard != null) await clipboard.SetTextAsync(_vm.AllText);
+        if (Vm is not { } vm) return;
+        await CopyAsync(vm.AllText);
+        vm.Note = Loc.T("console_copied");
     }
 
-    void OnBottom(object? sender, RoutedEventArgs e) => ScrollToEnd();
+    async void OnCopyErrors(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+        var text = vm.ErrorText;
+        if (text.Length > 0) await CopyAsync(text);
+        vm.Note = Loc.T(text.Length > 0 ? "console_copied" : "console_noErrors");
+    }
+
+    void OnBottom(object? sender, RoutedEventArgs e) => Log.ScrollDown();
 
     void OnFind(object? sender, RoutedEventArgs e) => FindNext();
 
@@ -67,17 +45,8 @@ public partial class LogPageView : UserControl
 
     void FindNext()
     {
-        if (_vm == null || string.IsNullOrWhiteSpace(_vm.Search)) return;
-        var lines = _vm.Lines;
-        for (var step = 1; step <= lines.Count; step++)
-        {
-            var i = (_searchIndex + step) % lines.Count;
-            if (!lines[i].Text.Contains(_vm.Search, StringComparison.OrdinalIgnoreCase)) continue;
-            _searchIndex = i;
-            _vm.AutoScroll = false;
-            LogList.SelectedIndex = i;
-            LogList.ScrollIntoView(i);
-            return;
-        }
+        if (Vm is not { } vm || string.IsNullOrWhiteSpace(vm.Search)) return;
+        vm.AutoScroll = false;
+        vm.Note = Log.FindNext(vm.Search) ? "" : Loc.T("console_notFound");
     }
 }

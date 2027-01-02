@@ -22,6 +22,12 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, e) =>
+        {
+            Program.WriteCrash(e.Exception);
+            e.Handled = true;
+            if (_mainShown) ShowToast(Loc.T("common_error") + ": " + e.Exception.Message);
+        };
         AppPaths.EnsureCreated();
         Services.OverlayHost.Init();
         TextCaret.Register();
@@ -55,8 +61,8 @@ public partial class App : Application
                 {
                     ShowMain(desktop, vm);
                     wizard.Close();
-                    if (wizardVm.ImportPrismAfter)
-                        MainWindow!.Opened += (_, _) => vm.OpenPrismImportCommand.Execute(null);
+                    if (wizardVm.ImportOthersAfter)
+                        MainWindow!.Opened += (_, _) => vm.OpenLauncherImportCommand.Execute(null);
                 };
             }
             else if (Program.LaunchFolder is { } folder && vm.FindByFolder(folder) != null)

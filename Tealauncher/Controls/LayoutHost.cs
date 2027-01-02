@@ -16,6 +16,14 @@ namespace Tealauncher.Controls;
 
 public sealed class LayoutHost : ContentControl
 {
+    const double WideWidth = 1240;
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        Classes.Set("compact", e.NewSize.Width < WideWidth);
+    }
+
     public static readonly StyledProperty<LayoutDefinition?> DefinitionProperty =
         AvaloniaProperty.Register<LayoutHost, LayoutDefinition?>(nameof(Definition));
 
@@ -205,6 +213,12 @@ public static class BlockFactory
             button.Classes.Add(orientation == Orientation.Vertical ? "side" : "tool");
             var label = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
             label.Bind(TextBlock.TextProperty, new Binding(nameof(LocItem.Value)) { Source = new LocItem(action.LabelKey) });
+            button.Bind(Avalonia.Automation.AutomationProperties.NameProperty, new Binding(nameof(LocItem.Value)) { Source = new LocItem(action.LabelKey) });
+            if (orientation == Orientation.Horizontal && id is "folders" or "appearance" or "settings" or "help" or "notifications")
+            {
+                label.Classes.Add("wideonly");
+                button.Bind(ToolTip.TipProperty, new Binding(nameof(LocItem.Value)) { Source = new LocItem(action.LabelKey) });
+            }
             button.Content = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -246,6 +260,7 @@ public static class BlockFactory
             var tip = new TextBlock();
             tip.Bind(TextBlock.TextProperty, new Binding(nameof(LocItem.Value)) { Source = new LocItem(action.LabelKey) });
             ToolTip.SetTip(button, tip);
+            button.Bind(Avalonia.Automation.AutomationProperties.NameProperty, new Binding(nameof(LocItem.Value)) { Source = new LocItem(action.LabelKey) });
             if (action.EnabledPath != null)
                 button.Bind(InputElement.IsEnabledProperty, new Binding(action.EnabledPath) { Source = vm, FallbackValue = false });
             if (action.VisiblePath != null)

@@ -6,7 +6,7 @@
              xmlns:c="using:Tealauncher.Controls"
              x:Class="Tealauncher.Views.FeedView"
              x:DataType="vm:FeedViewModel">
-  <ScrollViewer x:Name="Scroll">
+  <ScrollViewer x:Name="Scroll" BringIntoViewOnFocusChange="False">
     <StackPanel Spacing="10" Margin="6,12,12,12">
       <Border Classes="panel" Padding="12">
         <StackPanel Spacing="8">

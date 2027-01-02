@@ -3,19 +3,39 @@
         xmlns:vm="using:Tealauncher.ViewModels"
         xmlns:l="using:Tealauncher"
         xmlns:c="using:Tealauncher.Controls"
-        x:Class="Tealauncher.Views.PrismImportWindow"
-        x:DataType="vm:PrismImportViewModel"
-        Title="{l:T prism_title}"
+        x:Class="Tealauncher.Views.LauncherImportWindow"
+        x:DataType="vm:LauncherImportViewModel"
+        Title="{l:T import_title}"
         Width="900" Height="640" MinWidth="700" MinHeight="440"
         WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <Style Selector="ListBox.chips">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.chips ListBoxItem">
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+  </Window.Styles>
   <DockPanel Margin="14">
     <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
-      <TextBlock Text="{l:T prism_hint}" TextWrapping="Wrap" Classes="muted" />
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-        <TextBlock Text="{l:T prism_folder}" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <TextBox Grid.Column="1" Text="{Binding RootPath}" IsEnabled="{Binding NotImporting}" />
-        <Button Grid.Column="2" Margin="6,0,0,0" Content="{l:T new_browse}" Click="OnBrowse" IsEnabled="{Binding NotImporting}" />
-        <Button Grid.Column="3" Margin="6,0,0,0" Command="{Binding ScanCommand}" IsEnabled="{Binding NotImporting}" ToolTip.Tip="{l:T common_refresh}">
+      <TextBlock Text="{l:T import_hint}" TextWrapping="Wrap" Classes="muted" />
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <ListBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" Classes="chips" IsEnabled="{Binding NotImporting}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel ItemSpacing="6" LineSpacing="6" />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ImportSource">
+              <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Top" Content="{l:T import_pickFolder}" Click="OnBrowse" IsEnabled="{Binding NotImporting}" />
+        <Button Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Top" Command="{Binding ScanCommand}" IsEnabled="{Binding NotImporting}" ToolTip.Tip="{l:T common_refresh}">
           <c:AppIcon Kind="Refresh" />
         </Button>
       </Grid>
@@ -39,9 +59,9 @@
     </StackPanel>
 
     <Border Classes="list" Background="{DynamicResource PanelDarkBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
-      <ListBox ItemsSource="{Binding Items}" Background="Transparent" IsEnabled="{Binding NotImporting}">
+      <ListBox ItemsSource="{Binding Visible}" Background="Transparent" IsEnabled="{Binding NotImporting}">
         <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:PrismItemViewModel">
+          <DataTemplate x:DataType="vm:ForeignItemViewModel">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,2">
               <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" />
               <c:BlockIcon Grid.Column="1" Width="36" Height="36" Margin="4,0,10,0" Kind="{Binding IconKind}" ImagePath="{Binding IconPath}" Badge="{Binding Badge}" />
@@ -54,6 +74,8 @@
                 </StackPanel>
                 <TextBlock Classes="muted" FontSize="11">
                   <Run Text="{Binding VersionText}" />
+                  <Run Text="   " />
+                  <Run Text="{Binding Launcher}" />
                   <Run Text="   " />
                   <Run Text="{Binding Group}" />
                 </TextBlock>

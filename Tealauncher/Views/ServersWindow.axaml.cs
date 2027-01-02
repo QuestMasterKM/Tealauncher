@@ -1,9 +1,7 @@
-using System.Collections.Specialized;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using Avalonia.Threading;
 using Tealauncher.Services;
 using Tealauncher.ViewModels;
 
@@ -11,8 +9,6 @@ namespace Tealauncher.Views;
 
 public partial class ServersWindow : Window, IOverlayGuard
 {
-    INotifyCollectionChanged? _hooked;
-
     public ServersWindow()
     {
         InitializeComponent();
@@ -25,31 +21,6 @@ public partial class ServersWindow : Window, IOverlayGuard
     public bool CanSave => true;
 
     public void Save() => _ = Vm?.Opened?.Files.SaveFile();
-
-    protected override void OnDataContextChanged(EventArgs e)
-    {
-        base.OnDataContextChanged(e);
-        if (DataContext is ServersWindowViewModel vm)
-        {
-            vm.PropertyChanged += (_, args) => { if (args.PropertyName == nameof(ServersWindowViewModel.Opened)) Hook(vm.Opened); };
-            Hook(vm.Opened);
-        }
-    }
-
-    void Hook(ServerViewModel? server)
-    {
-        if (_hooked != null) _hooked.CollectionChanged -= OnLog;
-        _hooked = server?.Log;
-        if (_hooked != null) _hooked.CollectionChanged += OnLog;
-        ScrollDown();
-    }
-
-    void OnLog(object? sender, NotifyCollectionChangedEventArgs e) => ScrollDown();
-
-    void ScrollDown() => Dispatcher.UIThread.Post(() =>
-    {
-        if (ConsoleList.ItemCount > 0) ConsoleList.ScrollIntoView(ConsoleList.ItemCount - 1);
-    }, DispatcherPriority.Background);
 
     void OnCommandKey(object? sender, KeyEventArgs e)
     {

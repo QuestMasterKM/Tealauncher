@@ -86,6 +86,12 @@ public static class ModpackInstaller
             case ModpackFormat.Tealauncher:
                 ExtractPrefix(archivePath, "minecraft/", instance.GameDir);
                 ExtractSingle(archivePath, "content.json", Path.Combine(instance.Dir, "content.json"));
+                ExtractSingle(archivePath, "icon.png", instance.IconPath);
+                if (File.Exists(instance.IconPath) && instance.Config.Icon != "custom")
+                {
+                    instance.Config.Icon = "custom";
+                    instance.Save();
+                }
                 break;
         }
         return blocked;
@@ -206,27 +212,5 @@ public static class ModpackInstaller
     {
         using var stream = entry.Open();
         return JsonNode.Parse(stream) ?? new JsonObject();
-    }
-
-    public static void Export(Instance instance, string targetZip)
-    {
-        if (File.Exists(targetZip)) File.Delete(targetZip);
-        using var zip = ZipFile.Open(targetZip, ZipArchiveMode.Create);
-        zip.CreateEntryFromFile(instance.ConfigPath, "instance.json");
-        var contentIndex = Path.Combine(instance.Dir, "content.json");
-        if (File.Exists(contentIndex)) zip.CreateEntryFromFile(contentIndex, "content.json");
-        if (!Directory.Exists(instance.GameDir)) return;
-        foreach (var file in Directory.EnumerateFiles(instance.GameDir, "*", SearchOption.AllDirectories))
-        {
-            var rel = Path.GetRelativePath(instance.GameDir, file).Replace('\\', '/');
-            if (rel.StartsWith("logs/") || rel.StartsWith("crash-reports/") || rel.EndsWith(".part")) continue;
-            try
-            {
-                zip.CreateEntryFromFile(file, "minecraft/" + rel, CompressionLevel.Optimal);
-            }
-            catch (IOException)
-            {
-            }
-        }
     }
 }

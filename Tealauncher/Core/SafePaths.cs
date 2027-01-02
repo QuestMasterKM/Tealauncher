@@ -28,6 +28,9 @@ public static class SafePaths
         return Executable.Contains(Path.GetExtension(name));
     }
 
+    public static bool IsVersion(string? text) =>
+        text is { Length: > 0 and <= 64 } && char.IsAsciiLetterOrDigit(text[0]) && !text.Contains("..") && text.All(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '.' or '_' or '+' or '-');
+
     public static bool IsHttps(string? url, params string[] hosts) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
         && (hosts.Length == 0 || hosts.Any(h => uri.Host.Equals(h, StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith("." + h, StringComparison.OrdinalIgnoreCase)));

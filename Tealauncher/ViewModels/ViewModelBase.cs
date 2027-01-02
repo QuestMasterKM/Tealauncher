@@ -7,6 +7,19 @@ public abstract class ViewModelBase : ObservableObject
 {
 }
 
+public static class FileSize
+{
+    public static string Text(long bytes) => bytes switch
+    {
+        >= 1L << 30 => Loc.T("size_gb", (bytes / (double)(1L << 30)).ToString("0.##")),
+        >= 1L << 20 => Loc.T("size_mb", (bytes / (double)(1L << 20)).ToString("0.#")),
+        _ => Loc.T("size_kb", (bytes / 1024.0).ToString("0.#"))
+    };
+
+    public static string Of(long done, long total) =>
+        total >= 1L << 20 ? Loc.T("size_of", (done / (double)(1L << 20)).ToString(total < 100L << 20 ? "0.0" : "0"), Text(total)) : Text(total);
+}
+
 public static class TimeText
 {
     public static string Duration(long seconds)

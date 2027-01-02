@@ -7,7 +7,8 @@
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
         Width="1040" Height="660" MinWidth="760" MinHeight="460"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True">
   <Panel>
     <c:LayoutHost />
     <v:NotificationStack x:Name="NotifyHost" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,40" />

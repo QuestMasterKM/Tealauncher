@@ -34,6 +34,7 @@ public partial class CommunityViewModel : ViewModelBase
         _statsTimer.Tick += (_, _) => _ = Social.ReloadStatsAsync();
     }
 
+    public MainWindowViewModel Main => _main;
     public SocialViewModel Social { get; }
     public FeedViewModel Posts { get; }
 

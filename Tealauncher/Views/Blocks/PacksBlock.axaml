@@ -14,7 +14,7 @@
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedLeft">
               <MenuItem Header="{l:T packs_importFile}" Command="{Binding ImportPackCommand}" />
-              <MenuItem Header="{l:T prism_action}" Command="{Binding OpenPrismImportCommand}" />
+              <MenuItem Header="{l:T prism_action}" Command="{Binding OpenLauncherImportCommand}" />
             </MenuFlyout>
           </Button.Flyout>
         </Button>

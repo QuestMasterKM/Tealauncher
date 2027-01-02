@@ -110,7 +110,7 @@ public partial class SocialViewModel
     {
         var action = kind == "chat" && from != null ? "friends:" + from : "friends";
         var key = $"friends:{kind}:{from}:{(kind == "chat" ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60)}";
-        NotificationCenter.Instance.Push("friends", key, title, text, action, onClick);
+        NotificationCenter.Instance.Push("friends", key, title, text, action, onClick, sound: kind is "chat" or "invite" ? kind : "friends");
         BroadcastToast(kind, from, title, text);
     }
 
@@ -191,9 +191,14 @@ public partial class SocialViewModel
             await bridge.SendAsync(InfoToast(Loc.T("friends_cannotJoin", friend.Username)));
             return;
         }
+        if (!friend.HasShare && !friend.IsServer)
+        {
+            await bridge.SendAsync(InfoToast(Loc.T("friends_waiting")));
+            await WaitForShareAsync(friend);
+        }
         var sameBuild = friend.Mc == instance.Config.MinecraftVersion
             && string.Equals(friend.Loader ?? "vanilla", instance.Config.Loader.ToString(), StringComparison.OrdinalIgnoreCase)
-            && (!friend.HasShare || string.Equals(instance.Config.SyncedFrom, friend.Username, StringComparison.OrdinalIgnoreCase) || instance == HostingInstance);
+            && (!friend.HasShare || IsFrom(instance, friend.Username, friend.Instance) || instance == HostingInstance);
         if (!sameBuild)
         {
             await bridge.SendAsync(InfoToast(Loc.T("teal_otherBuild", friend.VersionText)));

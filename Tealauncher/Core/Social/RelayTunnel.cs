@@ -75,6 +75,8 @@ public static class RelayTunnel
 
 public sealed class RelayJoinProxy : IDisposable
 {
+    const int Attempts = 4;
+
     readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     readonly CancellationTokenSource _cts = new();
     readonly string _token;
@@ -108,10 +110,9 @@ public sealed class RelayJoinProxy : IDisposable
             }
             _ = Task.Run(async () =>
             {
-                using var ws = SocialApi.CreateSocket(_token);
                 try
                 {
-                    await ws.ConnectAsync(SocialApi.WsUri("/relay/join/" + Uri.EscapeDataString(_host)), _cts.Token);
+                    using var ws = await ConnectAsync();
                     await RelayTunnel.BridgeAsync(client, ws);
                 }
                 catch (Exception e)
@@ -120,6 +121,29 @@ public sealed class RelayJoinProxy : IDisposable
                     client.Close();
                 }
             });
+        }
+    }
+
+    async Task<ClientWebSocket> ConnectAsync()
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            var ws = SocialApi.CreateSocket(_token);
+            try
+            {
+                await ws.ConnectAsync(SocialApi.WsUri("/relay/join/" + Uri.EscapeDataString(_host)), _cts.Token);
+                return ws;
+            }
+            catch (WebSocketException) when (attempt < Attempts)
+            {
+                ws.Dispose();
+                await Task.Delay(TimeSpan.FromSeconds(attempt), _cts.Token);
+            }
+            catch
+            {
+                ws.Dispose();
+                throw;
+            }
         }
     }
 

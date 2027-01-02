@@ -58,7 +58,7 @@ public static class FileGuard
             File.WriteAllText(path + ".sig", Sign(key, path, data));
             File.WriteAllBytes(path + ".bak", ProtectedData.Protect(data, Entropy, DataProtectionScope.CurrentUser));
         }
-        catch (IOException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
         }
     }
@@ -109,7 +109,7 @@ public static class FileGuard
             }
             lock (Gate) Restored.Add(Path.GetFileName(path));
         }
-        catch (IOException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
         }
     }

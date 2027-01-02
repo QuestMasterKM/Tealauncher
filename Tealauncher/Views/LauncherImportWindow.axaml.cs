@@ -5,14 +5,14 @@ using Tealauncher.ViewModels;
 
 namespace Tealauncher.Views;
 
-public partial class PrismImportWindow : Window
+public partial class LauncherImportWindow : Window
 {
-    public PrismImportWindow()
+    public LauncherImportWindow()
     {
         InitializeComponent();
         Closing += (_, e) =>
         {
-            if (DataContext is PrismImportViewModel { IsImporting: true }) e.Cancel = true;
+            if (DataContext is LauncherImportViewModel { IsImporting: true }) e.Cancel = true;
         };
     }
 
@@ -20,12 +20,11 @@ public partial class PrismImportWindow : Window
 
     async void OnBrowse(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not PrismImportViewModel vm) return;
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false, Title = Loc.T("prism_folder") });
+        if (DataContext is not LauncherImportViewModel vm) return;
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false, Title = Loc.T("import_pickFolder") });
         if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path)
         {
-            vm.RootPath = path;
-            vm.Scan();
+            await vm.AddFolderAsync(path);
         }
     }
 }

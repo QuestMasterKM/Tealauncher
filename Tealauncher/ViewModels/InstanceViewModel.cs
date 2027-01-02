@@ -12,7 +12,7 @@ using Tealauncher.Core.Loaders;
 
 namespace Tealauncher.ViewModels;
 
-public sealed record LogLine(string Text, IBrush Brush);
+public sealed record LogLine(string Text, IBrush Brush, bool IsError = false);
 
 public partial class InstanceViewModel : ViewModelBase
 {
@@ -155,7 +155,14 @@ public partial class InstanceViewModel : ViewModelBase
         _session = session;
         KilledByUser = false;
         IsRunning = true;
-        session.Output += (line, isError) => AppendLog(line, isError);
+        var rejected = false;
+        session.Output += (line, isError) =>
+        {
+            AppendLog(line, isError);
+            if (rejected || !line.Contains("Incompatible mods found!", StringComparison.Ordinal)) return;
+            rejected = true;
+            Dispatcher.UIThread.Post(() => _ = _main.OnModsRejectedAsync(this, session));
+        };
         session.Exited += code => Dispatcher.UIThread.Post(() => OnExited(session, code));
     }
 
@@ -169,32 +176,32 @@ public partial class InstanceViewModel : ViewModelBase
 
     void OnExited(GameSession session, int code)
     {
+        IsRunning = false;
+        _session = null;
         var seconds = (long)(DateTimeOffset.Now - session.Started).TotalSeconds;
         PlayLog.Add(_main.Instances.Select(i => i.Config).ToList(), seconds);
         Config.LastPlayed = session.Started;
         Config.LastSessionSeconds = seconds;
         Config.TotalPlaySeconds += seconds;
         Instance.Save();
-        IsRunning = false;
-        _session = null;
         AppendLauncherLine(Loc.T("log_exited", code), code != 0);
         Refresh();
-        _main.OnGameExited(this, code);
+        _main.OnGameExited(this, code, session.Started);
     }
 
     public void AppendLauncherLine(string text, bool isError = false) =>
-        Enqueue(new LogLine("[Tealauncher] " + text, isError ? ErrorBrush : LauncherBrush));
+        Enqueue(new LogLine("[Tealauncher] " + text, isError ? ErrorBrush : LauncherBrush, isError));
 
     public void AppendLog(string text, bool isError = false)
     {
         IBrush brush = NormalBrush;
-        if (text.Contains("/ERROR]") || text.Contains("/FATAL]") || text.Contains("Exception") || text.StartsWith("\tat ") || text.StartsWith("Caused by"))
+        if (text.Contains("/ERROR]") || text.Contains("/FATAL]") || text.Contains("Exception") || text.TrimStart().StartsWith("at ") || text.StartsWith("Caused by") || text.StartsWith("\t..."))
             brush = ErrorBrush;
         else if (text.Contains("/WARN]"))
             brush = WarnBrush;
         else if (isError)
             brush = WarnBrush;
-        Enqueue(new LogLine(text, brush));
+        Enqueue(new LogLine(text, brush, brush == ErrorBrush));
     }
 
     void Enqueue(LogLine line)
@@ -209,6 +216,12 @@ public partial class InstanceViewModel : ViewModelBase
         Interlocked.Exchange(ref _flushScheduled, 0);
         while (_pendingLog.TryDequeue(out var line)) LogLines.Add(line);
         while (LogLines.Count > MaxLogLines) LogLines.RemoveAt(0);
+    }
+
+    public string LogText()
+    {
+        FlushLog();
+        return string.Join("\n", LogLines.Select(l => l.Text));
     }
 
     public void ClearLog() => LogLines.Clear();

@@ -97,13 +97,12 @@ public partial class LogPageViewModel(InstanceViewModel instance) : PageViewMode
     [ObservableProperty] private bool _wrapLines = true;
     [ObservableProperty] private string _search = "";
 
-    public TextWrapping Wrapping => WrapLines ? TextWrapping.Wrap : TextWrapping.NoWrap;
-
-    partial void OnWrapLinesChanged(bool value) => OnPropertyChanged(nameof(Wrapping));
+    [ObservableProperty] private string _note = Loc.T("console_hint");
 
     [RelayCommand] private void Clear() => Instance.ClearLog();
 
     public string AllText => string.Join(Environment.NewLine, Lines.Select(l => l.Text));
+    public string ErrorText => string.Join(Environment.NewLine, Lines.Where(l => l.IsError).Select(l => l.Text));
 }
 
 public partial class NotesPageViewModel(InstanceViewModel instance) : PageViewModel(InstancePage.Notes, "page_notes", "IconNote")

@@ -26,12 +26,14 @@
         </StackPanel>
       </Button>
       <Button Content="{l:T world_copy}" IsVisible="{Binding IsWorlds}" IsEnabled="{Binding HasSelection}" Command="{Binding CopyWorldCommand}" />
+      <Button Content="{l:T world_backup}" ToolTip.Tip="{l:T world_backupTip}" IsVisible="{Binding IsWorlds}" IsEnabled="{Binding CanBackup}" Command="{Binding BackupWorldCommand}" />
+      <Button Content="{l:T world_restore}" IsVisible="{Binding IsWorlds}" IsEnabled="{Binding CanBackup}" Command="{Binding RestoreWorldCommand}" />
       <Button Content="{l:T mods_check}" IsVisible="{Binding IsMods}" IsEnabled="{Binding !CheckingUpdates}" Command="{Binding CheckUpdatesCommand}" />
       <Button Classes="accent" Content="{l:T mods_updateAll}" IsVisible="{Binding CanUpdateAll}" Command="{Binding UpdateAllCommand}" />
       <Button Content="{l:T files_open}" IsEnabled="{Binding HasSelection}" Command="{Binding OpenItemCommand}" />
       <Button Content="{l:T files_rename}" IsVisible="{Binding !IsMods}" IsEnabled="{Binding HasSelection}" Command="{Binding RenameItemCommand}" />
       <Button Content="{l:T files_delete}" IsEnabled="{Binding HasSelection}" Command="{Binding DeleteItemCommand}" />
-      <TextBlock Text="{Binding UpdateStatus}" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding IsMods}" Margin="6,0,0,0" />
+      <TextBlock Text="{Binding UpdateStatus}" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding !IsScreenshots}" Margin="6,0,0,0" />
     </WrapPanel>
 
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding Summary}" Classes="muted" Margin="0,6,0,0" />

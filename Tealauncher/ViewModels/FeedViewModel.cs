@@ -162,7 +162,7 @@ public partial class FeedViewModel : ViewModelBase
     public FeedViewModel(MainWindowViewModel main, CommunityViewModel community)
     {
         _community = community;
-        Attachments = new AttachmentsViewModel(main);
+        Attachments = new AttachmentsViewModel(main, false);
         Posts.CollectionChanged += (_, _) => OnPropertyChanged(nameof(IsEmpty));
     }
 

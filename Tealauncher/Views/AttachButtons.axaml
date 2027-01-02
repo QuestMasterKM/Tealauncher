@@ -9,7 +9,7 @@
     <Button Command="{Binding PickPictureCommand}" ToolTip.Tip="{l:T share_addPicture}">
       <TextBlock Text="{l:T share_picture}" />
     </Button>
-    <Button x:Name="PackButton" ToolTip.Tip="{l:T share_addPack}">
+    <Button x:Name="PackButton" IsVisible="{Binding AllowPacks}" ToolTip.Tip="{l:T share_addPack}">
       <TextBlock Text="{l:T share_pack}" />
       <Button.Flyout>
         <Flyout Placement="TopEdgeAlignedLeft" Opening="OnPacksOpening">

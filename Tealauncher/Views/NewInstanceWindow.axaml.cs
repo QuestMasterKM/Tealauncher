@@ -30,10 +30,10 @@ public partial class NewInstanceWindow : Window
 
     void OnCancel(object? sender, RoutedEventArgs e) => Close(null);
 
-    void OnPrismImport(object? sender, RoutedEventArgs e)
+    void OnLauncherImport(object? sender, RoutedEventArgs e)
     {
         Close(null);
-        if (App.MainWindow?.DataContext is MainWindowViewModel main) main.OpenPrismImportCommand.Execute(null);
+        if (App.MainWindow?.DataContext is MainWindowViewModel main) main.OpenLauncherImportCommand.Execute(null);
     }
 
     async void OnRefreshVersions(object? sender, RoutedEventArgs e)

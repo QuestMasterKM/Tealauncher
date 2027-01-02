@@ -24,6 +24,11 @@ public sealed class LauncherSettings
     public bool ProxyGame { get; set; }
     public bool OverlayWindows { get; set; } = true;
     public bool NotificationSound { get; set; } = true;
+    public int SoundVolume { get; set; } = 70;
+    public string? SoundFile { get; set; }
+    public List<string> SoundEvents { get; set; } = ["chat"];
+    public bool BackupWorlds { get; set; }
+    public string? FriendsFolder { get; set; }
     public bool CloseToTray { get; set; } = true;
     public bool TrayHintShown { get; set; }
     public long LastNewsId { get; set; }

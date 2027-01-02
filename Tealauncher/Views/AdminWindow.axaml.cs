@@ -96,7 +96,7 @@ public partial class AdminWindow : Window, IOverlayGuard
         ExePath.Text = path;
         _version = Publisher.ReadVersion(path);
         VersionInfo.Text = _version == null ? Loc.T("admin_noVersion")
-            : Version.Parse(_version) <= Version.Parse(AppInfo.Version) ? Loc.T("admin_versionNotNewer", _version, AppInfo.Version)
+            : !AppInfo.IsOlderThan(Version.Parse(_version)) ? Loc.T("admin_versionNotNewer", _version, AppInfo.Version)
             : Loc.T("admin_versionInfo", _version, AppInfo.Version);
     }
 

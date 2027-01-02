@@ -158,7 +158,6 @@ public static class SocialApi
         }
         using (response)
         {
-            if (response.StatusCode == HttpStatusCode.TooManyRequests) throw new SocialException("too_many");
             var text = await response.Content.ReadAsStringAsync(ct);
             JsonNode? json = null;
             try
@@ -171,7 +170,7 @@ public static class SocialApi
             if (!response.IsSuccessStatusCode)
             {
                 var error = json as JsonObject;
-                throw new SocialException(error.Str("error") ?? "server", error);
+                throw new SocialException(error.Str("error") ?? (response.StatusCode == HttpStatusCode.TooManyRequests ? "too_many" : "server"), error);
             }
             return json;
         }

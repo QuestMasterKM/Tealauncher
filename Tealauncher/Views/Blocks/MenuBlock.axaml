@@ -24,12 +24,6 @@
           </Border>
         </StackPanel>
       </Button>
-      <Button Classes="nav" Command="{Binding ModsSelectedCommand}" IsEnabled="{Binding HasSelection}">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <c:AppIcon Kind="Puzzle" />
-          <TextBlock Text="{l:T page_mods}" />
-        </StackPanel>
-      </Button>
       <Button Classes="nav" Command="{Binding OpenSkinsCommand}">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <c:AppIcon Kind="Skin" />
@@ -40,11 +34,12 @@
         <StackPanel Orientation="Horizontal" Spacing="8">
           <c:AppIcon Kind="Server" />
           <TextBlock Text="{l:T main_servers}" />
+          <Border Classes="beta"><TextBlock Text="{l:T common_beta}" /></Border>
         </StackPanel>
       </Button>
     </StackPanel>
     <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="0,0,8,0">
-      <Button Classes="nav" x:Name="BellButton">
+      <Button Classes="nav" x:Name="BellButton" ToolTip.Tip="{l:T main_notifications}" AutomationProperties.Name="{l:T main_notifications}">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <ContentControl x:Name="BellHost" VerticalAlignment="Center" />
           <TextBlock Classes="wideonly" Text="{l:T main_notifications}" />
@@ -53,13 +48,13 @@
       <Button Classes="nav" Command="{Binding OpenAdminCommand}" IsVisible="{Binding Social.IsAdmin}">
         <TextBlock Text="{l:T main_admin}" />
       </Button>
-      <Button Classes="nav" Command="{Binding AboutCommand}">
+      <Button Classes="nav" Command="{Binding AboutCommand}" ToolTip.Tip="{l:T main_help}" AutomationProperties.Name="{l:T main_help}">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <c:AppIcon Kind="Help" />
           <TextBlock Classes="wideonly" Text="{l:T main_help}" />
         </StackPanel>
       </Button>
-      <Button Classes="nav" Command="{Binding OpenSettingsCommand}">
+      <Button Classes="nav" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="{l:T main_settings}" AutomationProperties.Name="{l:T main_settings}">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <c:AppIcon Kind="Settings" />
           <TextBlock Classes="wideonly" Text="{l:T main_settings}" />

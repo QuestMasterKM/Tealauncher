@@ -165,6 +165,33 @@ public static class Dialogs
         return true;
     }
 
+    public static async Task<int> Pick(string title, string text, IReadOnlyList<string> items, string accept)
+    {
+        var owner = App.ActiveWindow ?? App.Reveal();
+        if (owner == null) return -1;
+        var window = CreateWindow(title);
+        var result = -1;
+        var list = new ListBox { ItemsSource = items, SelectedIndex = 0, MaxHeight = 260, MinWidth = 380 };
+        var ok = new Button { Content = accept, MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center, IsDefault = true };
+        ok.Classes.Add("accent");
+        ok.Click += (_, _) => { result = list.SelectedIndex; window.Close(); };
+        var cancel = new Button { Content = Loc.T("common_cancel"), MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center, IsCancel = true };
+        cancel.Click += (_, _) => window.Close();
+        window.Content = new StackPanel
+        {
+            Margin = new Thickness(18),
+            Spacing = 12,
+            Children =
+            {
+                new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 460 },
+                list,
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { ok, cancel } }
+            }
+        };
+        await window.ShowDialog(owner);
+        return result;
+    }
+
     public static async Task<string?> Prompt(string title, string label, string initial = "")
     {
         var owner = App.ActiveWindow;

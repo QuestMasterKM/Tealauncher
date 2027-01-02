@@ -27,9 +27,9 @@ public partial class FirstRunViewModel : ViewModelBase
     public long TotalRamMb { get; }
     public double MaxRamSlider => Math.Max(2048, Math.Min(TotalRamMb - 1024, 32768));
     public event Action? Finished;
-    public bool PrismFound { get; } = Core.Import.PrismImporter.DefaultRoot != null;
+    public bool LaunchersFound { get; } = Core.Import.LauncherFinder.Find().Count > 0;
 
-    [ObservableProperty] private bool _importPrismAfter = Core.Import.PrismImporter.DefaultRoot != null;
+    [ObservableProperty] private bool _importOthersAfter;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPage0), nameof(IsPage1), nameof(IsPage2), nameof(IsPage3), nameof(IsPage4), nameof(CanBack), nameof(IsLast), nameof(StepText))]

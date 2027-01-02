@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tealauncher.ViewModels"
+        xmlns:l="using:Tealauncher"
+        x:Class="Tealauncher.Views.ExportWindow"
+        x:DataType="vm:ExportViewModel"
+        Title="{l:T export_title}"
+        Width="560" Height="600" MinWidth="460" MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="10" Margin="0,12,0,0">
+      <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressValue}" IsVisible="{Binding IsWorking}" />
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding Total}" Classes="muted" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Content="{l:T export_reveal}" Command="{Binding RevealCommand}" IsVisible="{Binding IsDone}" />
+          <Button Content="{l:T common_cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsWorking}" />
+          <Button Classes="accent" Content="{l:T export_save}" Click="OnSave" IsEnabled="{Binding CanExport}" IsVisible="{Binding NotWorking}" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+    <ScrollViewer>
+      <StackPanel Spacing="10" IsEnabled="{Binding NotWorking}">
+        <TextBlock Text="{Binding InstanceName}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{l:T export_where}" FontWeight="SemiBold" />
+        <RadioButton GroupName="format" IsChecked="{Binding ForFriend}">
+          <StackPanel>
+            <TextBlock Text="{l:T export_friend}" />
+            <TextBlock Text="{l:T export_friendHint}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
+        </RadioButton>
+        <RadioButton GroupName="format" IsChecked="{Binding ForOthers}">
+          <StackPanel>
+            <TextBlock Text="{l:T export_others}" />
+            <TextBlock Text="{l:T export_othersHint}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
+        </RadioButton>
+        <TextBlock Text="{l:T export_what}" FontWeight="SemiBold" Margin="0,6,0,0" />
+        <ItemsControl ItemsSource="{Binding Parts}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ExportPartViewModel">
+              <Grid ColumnDefinitions="*,Auto">
+                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" />
+                <TextBlock Grid.Column="1" Text="{Binding SizeText}" Classes="muted" VerticalAlignment="Center" Margin="0,0,8,0" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

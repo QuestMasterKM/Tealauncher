@@ -40,7 +40,7 @@ public sealed class GameSession
         }
     }
 
-    internal void Attach()
+    public void Begin()
     {
         var outParser = new Log4jParser();
         var errParser = new Log4jParser();
@@ -82,6 +82,25 @@ public sealed class GameSession
 
 public static partial class GameLauncher
 {
+    public static async Task<(VersionProfile Profile, PreparedFiles Files, string Java)> PrepareAsync(Instance instance, IProgressSink sink, CancellationToken ct)
+    {
+        var config = instance.Config;
+        sink.Status(Loc.T("status.checkingVersion"));
+        var profileId = config.ProfileId;
+        if (string.IsNullOrEmpty(profileId) || !File.Exists(VersionProfile.JsonPath(profileId)) || !ParentsPresent(profileId))
+        {
+            profileId = await LoaderInstaller.InstallAsync(config.Loader, config.MinecraftVersion, config.LoaderVersion, sink, ct);
+            config.ProfileId = profileId;
+            instance.Save();
+        }
+        var profile = VersionProfile.Load(profileId);
+        var files = await GameFiles.EnsureAsync(profile, instance.GameDir, sink, ct);
+        var java = !string.IsNullOrWhiteSpace(config.JavaPath) && File.Exists(config.JavaPath)
+            ? config.JavaPath
+            : await JavaRuntimes.EnsureAsync(JavaRuntimes.ComponentFor(profile), sink, ct);
+        return (profile, files, java);
+    }
+
     public static async Task<GameSession> LaunchAsync(Instance instance, Account account, IProgressSink sink, CancellationToken ct, string? joinServer = null, string? joinWorld = null, IEnumerable<string>? extraJvmArgs = null)
     {
         var config = instance.Config;
@@ -101,23 +120,7 @@ public static partial class GameLauncher
             if (taken == true) throw new InvalidOperationException(Loc.T("social_nickReserved", account.Name));
         }
 
-        sink.Status(Loc.T("status.checkingVersion"));
-        var profileId = config.ProfileId;
-        if (string.IsNullOrEmpty(profileId) || !File.Exists(VersionProfile.JsonPath(profileId)) || !ParentsPresent(profileId))
-        {
-            profileId = await LoaderInstaller.InstallAsync(config.Loader, config.MinecraftVersion, config.LoaderVersion, sink, ct);
-            config.ProfileId = profileId;
-            instance.Save();
-        }
-
-        var profile = VersionProfile.Load(profileId);
-        var files = await GameFiles.EnsureAsync(profile, instance.GameDir, sink, ct);
-
-        string java;
-        if (!string.IsNullOrWhiteSpace(config.JavaPath) && File.Exists(config.JavaPath))
-            java = config.JavaPath;
-        else
-            java = await JavaRuntimes.EnsureAsync(JavaRuntimes.ComponentFor(profile), sink, ct);
+        var (profile, files, java) = await PrepareAsync(instance, sink, ct);
 
         sink.Status(Loc.T("status.launching"));
         sink.Progress(-1);
@@ -169,7 +172,7 @@ public static partial class GameLauncher
         if (extraJvmArgs != null) args.AddRange(extraJvmArgs);
         args.AddRange(AppProxy.JvmArgs());
         args.AddRange(SplitArgs(string.IsNullOrWhiteSpace(config.JvmArgs) ? settings.JvmArgs : config.JvmArgs));
-        if (settings.SkinsEnabled && (account.Type != AccountType.Microsoft || IsOwnOfflineServer(joinServer)))
+        if ((settings.SkinsEnabled || joinServer != null) && (account.Type != AccountType.Microsoft || IsOwnOfflineServer(joinServer)))
         {
             var injector = await Social.SkinService.EnsureInjectorAsync(sink, ct);
             if (injector != null)
@@ -247,7 +250,6 @@ public static partial class GameLauncher
         var process = new Process { StartInfo = psi };
         if (!process.Start()) throw new InvalidOperationException("Failed to start java");
         var session = new GameSession { Process = process };
-        session.Attach();
         sink.Status(Loc.T("status.running"));
         sink.Progress(0);
         return session;
